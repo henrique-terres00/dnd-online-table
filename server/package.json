@@ -1,0 +1,27 @@
+{
+  "name": "@md/server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --clear-screen=false src/index.ts",
+    "build": "tsc --noEmit -p .",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@colyseus/core": "0.18.30",
+    "@colyseus/schema": "5.0.52",
+    "@colyseus/ws-transport": "0.18.5",
+    "@electric-sql/pglite": "0.6.1",
+    "@md/shared": "1.0.0",
+    "express": "4.22.3",
+    "pg": "8.23.1",
+    "tsx": "4.19.2"
+  },
+  "devDependencies": {
+    "@types/express": "4.17.21",
+    "@types/node": "20.17.6",
+    "@types/pg": "8.11.10"
+  }
+}

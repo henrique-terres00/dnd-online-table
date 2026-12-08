@@ -1,0 +1,30 @@
+const { WebSocket } = await import('ws');
+globalThis.WebSocket = WebSocket;
+const { Client } = await import('@colyseus/sdk');
+const base = 'http://localhost:2580';
+const api = async (p, m, body, token) => (await fetch(base+p, {method:m, headers:{'content-type':'application/json', ...(token?{authorization:'Bearer '+token}:{})}, body: body?JSON.stringify(body):undefined})).json();
+
+let r = await api('/api/register','POST',{username:'mestre_teste',password:'1234'});
+console.log('register', r.error ?? r.user.username);
+const token = r.token;
+r = await api('/api/campaigns','POST',{name:'A Descida de Khar-Morath'}, token);
+const camp = r.campaign; console.log('campanha', camp.name, camp.invite_code);
+r = await api(`/api/campaigns/${camp.id}/room`,'POST',{},token);
+console.log('room', r.roomId);
+
+const client = new Client('ws://localhost:2580');
+client.auth.token = token;
+const room = await client.joinById(r.roomId, {campaignId: camp.id});
+console.log('joined', room.sessionId);
+room.onMessage('view', v => console.log('VIEW players=',v.players.length,'scene=',v.sceneId.slice(0,8),'you.isGm=',v.you.isGm));
+room.onMessage('scene', s => console.log('SCENE', s.name, s.w+'x'+s.h, 'props', s.props.length, 'tiles', s.tiles.length));
+room.onMessage('roll', ev => console.log('ROLL', ev.label, '=>', ev.result.total, ev.result.dice.map(d=>d.value)));
+room.onMessage('logAppend', e => console.log('LOG', e.kind, e.author, e.text));
+room.onMessage('*', (t,p)=>{ if(!['view','scene','log','logAppend','roll'].includes(t)) console.log('MSG',t,p);});
+await new Promise(r=>setTimeout(r,500));
+room.send('chat',{text:'Olá, mesa!'});
+room.send('roll',{expr:'2d6+3',label:'Teste'});
+room.send('roll',{expr:'4d6kh3',adv:'normal'});
+await new Promise(r=>setTimeout(r,800));
+room.leave(true);
+process.exit(0);

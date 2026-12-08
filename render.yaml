@@ -1,0 +1,23 @@
+# Blueprint do Render: sobe o serviço web e o Postgres juntos.
+# Render > New > Blueprint > apontar este repositório.
+services:
+  - type: web
+    name: masmorras-e-dragoes
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_SSL
+        value: "true"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: masmorras-db
+          property: connectionString
+
+databases:
+  - name: masmorras-db
+    plan: free
