@@ -81,7 +81,7 @@ O schema do banco é criado automaticamente no primeiro boot (`CREATE TABLE IF N
    - Suba o projeto para o GitHub (`git remote add origin … && git push -u origin main`).
    - No Render: **New → Blueprint** → conecte o repositório.
    - Durante o Apply, ele pede `DATABASE_URL` → cole a URI do Supabase → Apply.
-3. O jogo fica em `https://masmorras-e-dragoes.onrender.com`. O schema do banco
+3. O jogo fica em `https://dnd-online-table.onrender.com`. O schema do banco
    é criado sozinho no primeiro boot — não precisa rodar migração no Supabase.
 
 **Atenção (plano free):**
