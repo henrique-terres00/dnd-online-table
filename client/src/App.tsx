@@ -43,7 +43,7 @@ export default function App() {
   if (booting) {
     return (
       <div className="boot" style={{ backgroundImage: `url("${titleArt()}")` }}>
-        <div className="boot-title">{t('Masmorras', 'Dungeons')} <span>&</span> {t('Dragões', 'Tables')}</div>
+        <div className="boot-title">DnD Online Table</div>
         <div className="boot-sub">{t('despertando os dados…', 'waking the dice…')}</div>
       </div>
     );

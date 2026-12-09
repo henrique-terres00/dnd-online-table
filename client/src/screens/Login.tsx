@@ -29,7 +29,7 @@ export default function Login({ onAuth }: { onAuth: (token: string, user: User) 
       <div className="login-veil" />
       <LangToggle className="login-lang" />
       <div className="login-card">
-        <h1 className="game-title">{t('Masmorras', 'Dungeons')} <em>&</em> {t('Dragões', 'Tables')}</h1>
+        <h1 className="game-title">DnD Online Table</h1>
         <div className="game-sub">{t('As Profundezas de Khar-Morath · mesa virtual', 'The Depths of Khar-Morath · virtual tabletop')}</div>
         <form onSubmit={submit}>
           <label>{t('Nome de aventureiro', 'Adventurer name')}</label>

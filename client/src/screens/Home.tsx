@@ -75,7 +75,7 @@ export default function Home({ user, go, onLogout }: { user: User; go: (s: Scree
     <div className="screen home-screen" style={{ backgroundImage: `url("${titleArt()}")` }}>
       <div className="home-veil" />
       <header className="home-header">
-        <div className="brand">{t('Masmorras', 'Dungeons')} <em>&</em> {t('Dragões', 'Tables')}</div>
+        <div className="brand">DnD Online Table</div>
         <div className="home-user">
           <LangToggle />
           <span className="who">{user.username}</span>
