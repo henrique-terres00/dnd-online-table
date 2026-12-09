@@ -1,5 +1,5 @@
 // Áudio procedural (WebAudio): efeitos + trilhas ambientes. Nenhum arquivo externo.
-import type { Track } from '@md/shared';
+import type { Track } from '@dnd/shared';
 
 class AudioEngine {
   ctx: AudioContext | null = null;

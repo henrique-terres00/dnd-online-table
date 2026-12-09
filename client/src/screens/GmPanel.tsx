@@ -2,10 +2,11 @@ import { useState } from 'react';
 import {
   ABILITY_NAMES, MONSTERS, MONSTER_BY_ID, PAINTABLE_TILES, PROP_KINDS, PROPS, SKILL_IDS, SKILLS, THEME_IDS, THEMES, TILE_INFO, TRACKS,
   type Ability, type Adv, type TableView, type ThemeId,
-} from '@md/shared';
+} from '@dnd/shared';
 import { monsterUri, propImage } from '../art';
 import type { NetSession } from '../net';
 import type { GmTool } from '../renderer';
+import { useT } from '../i18n';
 
 const TILE_NAMES: Record<string, string> = Object.fromEntries(PAINTABLE_TILES.map((t) => [t, TILE_INFO[t].name]));
 
@@ -19,6 +20,7 @@ export interface GmRendererApi {
 }
 
 export default function GmPanel({ net, renderer }: { net: NetSession; renderer: GmRendererApi }) {
+  const { t, n } = useT();
   const v = net.view!;
   const s = net.scene;
   const [tab, setTab] = useState<'cena' | 'mapa' | 'bestiario' | 'combate' | 'mesa'>('mapa');
@@ -37,36 +39,36 @@ export default function GmPanel({ net, renderer }: { net: NetSession; renderer: 
   return (
     <div className="gm-panel">
       <nav className="gm-tabs">
-        {([['cena', 'Cena'], ['mapa', 'Mapa'], ['bestiario', 'Bestiário'], ['combate', 'Combate'], ['mesa', 'Mesa']] as const).map(([k, l]) => (
+        {([['cena', t('Cena', 'Scene')], ['mapa', t('Mapa', 'Map')], ['bestiario', t('Bestiário', 'Bestiary')], ['combate', t('Combate', 'Combat')], ['mesa', t('Mesa', 'Table')]] as const).map(([k, l]) => (
           <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>
         ))}
       </nav>
 
       {tab === 'cena' && (
         <div className="gm-body">
-          <h4>Cena atual: {v.scenes.find((x) => x.id === v.sceneId)?.name}</h4>
+          <h4>{t('Cena atual', 'Current scene')}: {v.scenes.find((x) => x.id === v.sceneId)?.name}</h4>
           <div className="scene-list">
             {v.scenes.map((sc) => (
               <div key={sc.id} className={`scene-row${sc.id === v.sceneId ? ' on' : ''}`}>
-                <span onClick={() => net.send('gmSelectScene', { id: sc.id })}>{sc.name} <em className="muted small">({THEMES[sc.theme].name})</em></span>
-                <button className="mini" onClick={() => { const n = prompt('Nome da cena:', sc.name); if (n) net.send('gmRenameScene', { id: sc.id, name: n }); }}>✎</button>
-                {v.scenes.length > 1 && sc.id !== v.sceneId && <button className="mini" onClick={() => confirm('Apagar esta cena?') && net.send('gmDeleteScene', { id: sc.id })}>✕</button>}
+                <span onClick={() => net.send('gmSelectScene', { id: sc.id })}>{sc.name} <em className="muted small">({n(THEMES[sc.theme].name)})</em></span>
+                <button className="mini" onClick={() => { const nm = prompt(t('Nome da cena:', 'Scene name:'), sc.name); if (nm) net.send('gmRenameScene', { id: sc.id, name: nm }); }}>✎</button>
+                {v.scenes.length > 1 && sc.id !== v.sceneId && <button className="mini" onClick={() => confirm(t('Apagar esta cena?', 'Delete this scene?')) && net.send('gmDeleteScene', { id: sc.id })}>✕</button>}
               </div>
             ))}
           </div>
-          <h4>Gerar nova cena</h4>
+          <h4>{t('Gerar nova cena', 'Generate new scene')}</h4>
           <input value={gen.name} onChange={(e) => setGen({ ...gen, name: e.target.value })} maxLength={60} />
           <select value={gen.theme} onChange={(e) => setGen({ ...gen, theme: e.target.value as ThemeId })}>
-            {THEME_IDS.map((t) => <option key={t} value={t}>{THEMES[t].name}</option>)}
+            {THEME_IDS.map((t) => <option key={t} value={t}>{n(THEMES[t].name)}</option>)}
           </select>
           <div className="row small">
-            <label>Larg <input type="number" min={20} max={80} value={gen.w} onChange={(e) => setGen({ ...gen, w: +e.target.value })} /></label>
-            <label>Alt <input type="number" min={16} max={60} value={gen.h} onChange={(e) => setGen({ ...gen, h: +e.target.value })} /></label>
+            <label>{t('Larg', 'W')} <input type="number" min={20} max={80} value={gen.w} onChange={(e) => setGen({ ...gen, w: +e.target.value })} /></label>
+            <label>{t('Alt', 'H')} <input type="number" min={16} max={60} value={gen.h} onChange={(e) => setGen({ ...gen, h: +e.target.value })} /></label>
           </div>
-          <button className="btn gold" onClick={() => net.send('gmGenerate', { name: gen.name, theme: gen.theme, w: gen.w, h: gen.h })}>Gerar & Ativar</button>
-          <h4>Visão dinâmica</h4>
-          <label className="check"><input type="checkbox" checked={s?.dynamicVision ?? false} onChange={(e) => net.send('gmSceneSettings', { dynamicVision: e.target.checked })} /> Luz e sombra vivas (jogadores veem só o que os heróis enxergam)</label>
-          <label className="check">Claridade ambiente
+          <button className="btn gold" onClick={() => net.send('gmGenerate', { name: gen.name, theme: gen.theme, w: gen.w, h: gen.h })}>{t('Gerar & Ativar', 'Generate & Activate')}</button>
+          <h4>{t('Visão dinâmica', 'Dynamic vision')}</h4>
+          <label className="check"><input type="checkbox" checked={s?.dynamicVision ?? false} onChange={(e) => net.send('gmSceneSettings', { dynamicVision: e.target.checked })} /> {t('Luz e sombra vivas (jogadores veem só o que os heróis enxergam)', 'Living light and shadow (players only see what heroes see)')}</label>
+          <label className="check">{t('Claridade ambiente', 'Ambient light')}
             <input type="range" min={0} max={1} step={0.05} value={s?.ambient ?? 0} onChange={(e) => net.send('gmSceneSettings', { ambient: +e.target.value })} />
           </label>
         </div>
@@ -74,34 +76,34 @@ export default function GmPanel({ net, renderer }: { net: NetSession; renderer: 
 
       {tab === 'mapa' && (
         <div className="gm-body">
-          <h4>Ferramenta</h4>
+          <h4>{t('Ferramenta', 'Tool')}</h4>
           <div className="tool-grid">
-            {toolBtn('select', '↖ Mover', 'Selecionar e mover tokens')}
-            {toolBtn('fog+', '🌫 Revelar', 'Revelar névoa (arrastar)')}
-            {toolBtn('fog-', '⬛ Esconder', 'Esconder sob névoa')}
-            {toolBtn('fog-room+', '🚪+ Sala', 'Revelar a sala inteira ao clicar')}
-            {toolBtn('fog-room-', '🚪− Sala', 'Esconder a sala inteira')}
-            {toolBtn('paint', '🧱 Pintar', 'Pintar o tile escolhido')}
-            {toolBtn('prop-place', '📦 Objeto', 'Colocar objeto')}
-            {toolBtn('prop-remove', '🧹 Remover', 'Remover objeto do tile')}
-            {toolBtn('token-place', '👹 Criatura', 'Colocar criatura/NPC do bestiário')}
+            {toolBtn('select', t('↖ Mover', '↖ Move'), t('Selecionar e mover tokens', 'Select and move tokens'))}
+            {toolBtn('fog+', t('🌫 Revelar', '🌫 Reveal'), t('Revelar névoa (arrastar)', 'Reveal fog (drag)'))}
+            {toolBtn('fog-', t('⬛ Esconder', '⬛ Hide'), t('Esconder sob névoa', 'Hide under fog'))}
+            {toolBtn('fog-room+', t('🚪+ Sala', '🚪+ Room'), t('Revelar a sala inteira ao clicar', 'Reveal the whole room on click'))}
+            {toolBtn('fog-room-', t('🚪− Sala', '🚪− Room'), t('Esconder a sala inteira', 'Hide the whole room'))}
+            {toolBtn('paint', t('🧱 Pintar', '🧱 Paint'), t('Pintar o tile escolhido', 'Paint the chosen tile'))}
+            {toolBtn('prop-place', t('📦 Objeto', '📦 Object'), t('Colocar objeto', 'Place object'))}
+            {toolBtn('prop-remove', t('🧹 Remover', '🧹 Remove'), t('Remover objeto do tile', 'Remove object from tile'))}
+            {toolBtn('token-place', t('👹 Criatura', '👹 Creature'), t('Colocar criatura/NPC do bestiário', 'Place creature/NPC from bestiary'))}
           </div>
-          <label className="row small">Pincel <input type="range" min={1} max={5} value={renderer.brushSize} onChange={(e) => renderer.setTool(renderer.tool, { brush: +e.target.value })} /> {renderer.brushSize}</label>
+          <label className="row small">{t('Pincel', 'Brush')} <input type="range" min={1} max={5} value={renderer.brushSize} onChange={(e) => renderer.setTool(renderer.tool, { brush: +e.target.value })} /> {renderer.brushSize}</label>
           <div className="row gap sm-gap">
-            <button className="btn sm" onClick={() => net.send('gmFog', { all: true, value: true })}>Revelar tudo</button>
-            <button className="btn sm" onClick={() => net.send('gmFog', { all: true, value: false })}>Cobrir tudo</button>
+            <button className="btn sm" onClick={() => net.send('gmFog', { all: true, value: true })}>{t('Revelar tudo', 'Reveal all')}</button>
+            <button className="btn sm" onClick={() => net.send('gmFog', { all: true, value: false })}>{t('Cobrir tudo', 'Cover all')}</button>
           </div>
           <h4>Tile</h4>
           <select value={renderer.paintTile} onChange={(e) => renderer.setTool('paint', { tile: e.target.value })}>
-            {PAINTABLE_TILES.map((t) => <option key={t} value={t}>{TILE_NAMES[t]}</option>)}
+            {PAINTABLE_TILES.map((t) => <option key={t} value={t}>{n(TILE_NAMES[t])}</option>)}
           </select>
-          <h4>Objeto</h4>
+          <h4>{t('Objeto', 'Object')}</h4>
           <div className="prop-grid">
             {PROP_KINDS.map((k) => {
               const im = propImage(k);
               return (
-                <button key={k} className={`prop${renderer.paintProp === k ? ' on' : ''}`} title={PROPS[k].name} onClick={() => renderer.setTool('prop-place', { prop: k })}>
-                  <img src={im.src} alt={PROPS[k].name} />
+                <button key={k} className={`prop${renderer.paintProp === k ? ' on' : ''}`} title={n(PROPS[k].name)} onClick={() => renderer.setTool('prop-place', { prop: k })}>
+                  <img src={im.src} alt={n(PROPS[k].name)} />
                 </button>
               );
             })}
@@ -111,28 +113,28 @@ export default function GmPanel({ net, renderer }: { net: NetSession; renderer: 
 
       {tab === 'bestiario' && (
         <div className="gm-body">
-          <p className="muted small">Escolha a criatura, depois clique no mapa para colocá-la. ✖2 coloca duas.</p>
+          <p className="muted small">{t('Escolha a criatura, depois clique no mapa para colocá-la. ✖2 coloca duas.', 'Pick a creature, then click the map to place it.')}</p>
           <div className="bestiary">
             {MONSTERS.map((m) => (
               <div key={m.id} className={`beast${renderer.paintMonster === m.id && renderer.tool === 'token-place' ? ' on' : ''}`} onClick={() => renderer.setTool('token-place', { monster: m.id })}>
                 <img src={monsterUri(m.id)} alt="" />
                 <div>
-                  <b>{m.name}</b>
-                  <span className="muted small">ND {m.cr} · CA {m.ac} · {m.hp} PV</span>
+                  <b>{n(m.name)}</b>
+                  <span className="muted small">{t('ND', 'CR')} {m.cr} · {t('CA', 'AC')} {m.ac} · {m.hp} {t('PV', 'HP')}</span>
                 </div>
                 <div className="beast-acts">
-                  <button className="mini" title="Colocar visível" onClick={(e) => { e.stopPropagation(); renderer.setTool('token-place', { monster: m.id }); }}>＋</button>
+                  <button className="mini" title={t('Colocar visível', 'Place visible')} onClick={(e) => { e.stopPropagation(); renderer.setTool('token-place', { monster: m.id }); }}>＋</button>
                 </div>
               </div>
             ))}
           </div>
-          <h4>Tokens na cena ({v.tokens.length})</h4>
+          <h4>{t('Tokens na cena', 'Tokens in scene')} ({v.tokens.length})</h4>
           <div className="tok-list">
             {v.tokens.map((t) => (
               <div key={t.id} className={`tok-row${selected === t.id ? ' on' : ''}`} onClick={() => setSelected(selected === t.id ? '' : t.id)}>
                 <span className={`dot ${t.kind}`} />
                 <b>{t.name}</b>
-                <span className="muted small">{t.kind === 'pc' ? (t.hpStatus ?? `${t.hp}/${t.maxHp}`) : `${t.hp}/${t.maxHp}`}</span>
+                <span className="muted small">{t.kind === 'pc' ? n(t.hpStatus ?? `${t.hp}/${t.maxHp}`) : `${t.hp}/${t.maxHp}`}</span>
                 {t.hidden && <span className="muted small">👁</span>}
                 {t.dead && <span className="muted small">☠</span>}
               </div>
@@ -142,26 +144,26 @@ export default function GmPanel({ net, renderer }: { net: NetSession; renderer: 
             <div className="tok-edit">
               <h4>{selTok.name} {selTok.dead && '☠'}</h4>
               {selTok.monsterId && <img className="tok-img" src={monsterUri(selTok.sprite)} alt="" />}
-              {selTok.monsterId && <p className="muted small">{MONSTER_BY_ID[selTok.monsterId]?.desc}</p>}
+              {selTok.monsterId && <p className="muted small">{n(MONSTER_BY_ID[selTok.monsterId]?.desc)}</p>}
               <div className="row gap">
-                <label>PV <input type="number" value={selTok.hp} onChange={(e) => net.send('gmTokenUpdate', { id: selTok.id, patch: { hp: +e.target.value } })} /></label>
-                <label>Máx <input type="number" value={selTok.maxHp} onChange={(e) => net.send('gmTokenUpdate', { id: selTok.id, patch: { maxHp: +e.target.value } })} /></label>
-                <label>CA <input type="number" value={selTok.ac} onChange={(e) => net.send('gmTokenUpdate', { id: selTok.id, patch: { ac: +e.target.value } })} /></label>
+                <label>{t('PV', 'HP')} <input type="number" value={selTok.hp} onChange={(e) => net.send('gmTokenUpdate', { id: selTok.id, patch: { hp: +e.target.value } })} /></label>
+                <label>{t('Máx', 'Max')} <input type="number" value={selTok.maxHp} onChange={(e) => net.send('gmTokenUpdate', { id: selTok.id, patch: { maxHp: +e.target.value } })} /></label>
+                <label>{t('CA', 'AC')} <input type="number" value={selTok.ac} onChange={(e) => net.send('gmTokenUpdate', { id: selTok.id, patch: { ac: +e.target.value } })} /></label>
               </div>
               <div className="row gap">
-                <button className="mini" onClick={() => net.send('gmTokenUpdate', { id: selTok.id, patch: { hidden: !selTok.hidden } })}>{selTok.hidden ? '👁 Revelar' : '👁 Esconder'}</button>
-                <button className="mini" onClick={() => net.send('gmTokenUpdate', { id: selTok.id, patch: { dead: !selTok.dead, hp: selTok.dead ? 1 : 0 } })}>{selTok.dead ? 'Ressuscitar' : 'Matar'}</button>
-                <button className="mini" onClick={() => net.send('gmBanner', { tokenId: selTok.id })}>📣 Dramatizar</button>
-                <button className="mini danger" onClick={() => { net.send('gmTokenRemove', { id: selTok.id }); setSelected(''); }}>Remover</button>
+                <button className="mini" onClick={() => net.send('gmTokenUpdate', { id: selTok.id, patch: { hidden: !selTok.hidden } })}>{selTok.hidden ? t('👁 Revelar', '👁 Reveal') : t('👁 Esconder', '👁 Hide')}</button>
+                <button className="mini" onClick={() => net.send('gmTokenUpdate', { id: selTok.id, patch: { dead: !selTok.dead, hp: selTok.dead ? 1 : 0 } })}>{selTok.dead ? t('Ressuscitar', 'Revive') : t('Matar', 'Kill')}</button>
+                <button className="mini" onClick={() => net.send('gmBanner', { tokenId: selTok.id })}>{t('📣 Dramatizar', '📣 Dramatize')}</button>
+                <button className="mini danger" onClick={() => { net.send('gmTokenRemove', { id: selTok.id }); setSelected(''); }}>{t('Remover', 'Remove')}</button>
               </div>
               {selTok.monsterId && MONSTER_BY_ID[selTok.monsterId]?.attacks.map((a, i) => (
                 <div key={i} className="atk-row">
-                  <span className="muted small">{a.name} +{a.toHit} · {a.damage} {a.damageType}</span>
-                  <button className="btn sm" onClick={() => net.send('monsterRoll', { tokenId: selTok.id, attackIdx: i, part: 'ataque', targetTokenId: firstPc(v) })}>Atacar</button>
-                  <button className="btn sm ghost" onClick={() => net.send('monsterRoll', { tokenId: selTok.id, attackIdx: i, part: 'dano', targetTokenId: firstPc(v) })}>Dano</button>
+                  <span className="muted small">{n(a.name)} +{a.toHit} · {a.damage} {n(a.damageType)}</span>
+                  <button className="btn sm" onClick={() => net.send('monsterRoll', { tokenId: selTok.id, attackIdx: i, part: 'ataque', targetTokenId: firstPc(v) })}>{t('Atacar', 'Attack')}</button>
+                  <button className="btn sm ghost" onClick={() => net.send('monsterRoll', { tokenId: selTok.id, attackIdx: i, part: 'dano', targetTokenId: firstPc(v) })}>{t('Dano', 'Damage')}</button>
                 </div>
               ))}
-              {selTok.monsterId && <p className="muted xs">Dica: o ataque acima mira o primeiro herói; para mirar outro, use "Atacar" e passe o alvo no painel de Combate.</p>}
+              {selTok.monsterId && <p className="muted xs">{t('Dica: o ataque acima mira o primeiro herói; para mirar outro, use "Atacar" e passe o alvo no painel de Combate.', 'Tip: the attack above targets the first hero.')}</p>}
             </div>
           )}
         </div>
@@ -171,88 +173,88 @@ export default function GmPanel({ net, renderer }: { net: NetSession; renderer: 
         <div className="gm-body">
           <div className="row gap">
             {!v.initiative.active
-              ? <button className="btn danger" onClick={() => net.send('gmInitStart', {})}>⚔ Iniciar Combate</button>
+              ? <button className="btn danger" onClick={() => net.send('gmInitStart', {})}>{t('⚔ Iniciar Combate', '⚔ Start Combat')}</button>
               : <>
-                <button className="btn primary" onClick={() => net.send('gmInitNext', { dir: 1 })}>Próximo turno →</button>
+                <button className="btn primary" onClick={() => net.send('gmInitNext', { dir: 1 })}>{t('Próximo turno →', 'Next turn →')}</button>
                 <button className="btn ghost sm" onClick={() => net.send('gmInitNext', { dir: -1 })}>←</button>
-                <button className="btn ghost" onClick={() => net.send('gmInitEnd', {})}>Encerrar</button>
+                <button className="btn ghost" onClick={() => net.send('gmInitEnd', {})}>{t('Encerrar', 'End')}</button>
               </>}
           </div>
           {v.initiative.active && (
             <div className="init-list">
-              <div className="muted small">Rodada {v.initiative.round}</div>
+              <div className="muted small">{t('Rodada', 'Round')} {v.initiative.round}</div>
               {v.initiative.entries.map((e, i) => (
                 <div key={e.id} className={`init-row${i === v.initiative.turn ? ' on' : ''}`}>
                   <b>{e.init < -50 ? '—' : e.init}</b>
                   <span>{e.name}</span>
-                  <button className="mini" onClick={() => { const n = prompt('Iniciativa:', String(e.init)); if (n) net.send('gmInitSet', { id: e.id, init: +n }); }}>✎</button>
+                  <button className="mini" onClick={() => { const ini = prompt(t('Iniciativa:', 'Initiative:'), String(e.init)); if (ini) net.send('gmInitSet', { id: e.id, init: +ini }); }}>✎</button>
                   <button className="mini" onClick={() => net.send('gmInitRemove', { id: e.id })}>✕</button>
                 </div>
               ))}
             </div>
           )}
-          <h4>Pedir teste aos jogadores</h4>
+          <h4>{t('Pedir teste aos jogadores', 'Request check from players')}</h4>
           <select value={check.kind} onChange={(e) => setCheck({ ...check, kind: e.target.value })}>
-            <option value="pericia">Perícia</option>
-            <option value="salvaguarda">Salvaguarda</option>
-            <option value="atributo">Atributo</option>
-            <option value="iniciativa">Iniciativa</option>
+            <option value="pericia">{t('Perícia', 'Skill')}</option>
+            <option value="salvaguarda">{t('Salvaguarda', 'Saving Throw')}</option>
+            <option value="atributo">{t('Atributo', 'Ability')}</option>
+            <option value="iniciativa">{t('Iniciativa', 'Initiative')}</option>
           </select>
           {check.kind === 'pericia' && (
             <select value={check.key} onChange={(e) => setCheck({ ...check, key: e.target.value })}>
-              {SKILL_IDS.map((k) => <option key={k} value={k}>{SKILLS[k].name}</option>)}
+              {SKILL_IDS.map((k) => <option key={k} value={k}>{n(SKILLS[k].name)}</option>)}
             </select>
           )}
           {(check.kind === 'salvaguarda' || check.kind === 'atributo') && (
             <select value={check.key} onChange={(e) => setCheck({ ...check, key: e.target.value })}>
-              {(Object.keys(ABILITY_NAMES) as Ability[]).map((k) => <option key={k} value={k}>{ABILITY_NAMES[k]}</option>)}
+              {(Object.keys(ABILITY_NAMES) as Ability[]).map((k) => <option key={k} value={k}>{n(ABILITY_NAMES[k])}</option>)}
             </select>
           )}
           <div className="row small">
             <label>CD <input type="number" min={0} max={40} value={check.dc} onChange={(e) => setCheck({ ...check, dc: +e.target.value })} /></label>
             <select value={check.adv} onChange={(e) => setCheck({ ...check, adv: e.target.value as Adv })}>
-              <option value="normal">Normal</option><option value="vantagem">Vantagem</option><option value="desvantagem">Desvantagem</option>
+              <option value="normal">{t('Normal', 'Normal')}</option><option value="vantagem">{t('Vantagem', 'Advantage')}</option><option value="desvantagem">{t('Desvantagem', 'Disadvantage')}</option>
             </select>
           </div>
-          <input placeholder="Motivo (ex: A ponte range...)" value={check.label} onChange={(e) => setCheck({ ...check, label: e.target.value })} />
+          <input placeholder={t('Motivo (ex: A ponte range...)', 'Reason (e.g.: the bridge creaks...)')} value={check.label} onChange={(e) => setCheck({ ...check, label: e.target.value })} />
           <button className="btn primary" onClick={() => {
-            net.send('gmCheck', { label: check.label || 'Teste!', kind: check.kind as 'pericia', key: check.key, dc: check.dc || null, targets: ['todos'], adv: check.adv });
-          }}>Pedir a todos</button>
+            net.send('gmCheck', { label: check.label || t('Teste!', 'Check!'), kind: check.kind as 'pericia', key: check.key, dc: check.dc || null, targets: ['todos'], adv: check.adv });
+          }}>{t('Pedir a todos', 'Ask everyone')}</button>
 
-          <h4>Descanso do grupo</h4>
+          <h4>{t('Descanso do grupo', 'Party rest')}</h4>
           <div className="row gap">
-            <button className="btn sm" onClick={() => net.send('gmRest', { type: 'curto' })}>Descanso curto</button>
-            <button className="btn sm" onClick={() => net.send('gmRest', { type: 'longo' })}>Descanso longo</button>
+            <button className="btn sm" onClick={() => net.send('gmRest', { type: 'curto' })}>{t('Descanso curto', 'Short rest')}</button>
+            <button className="btn sm" onClick={() => net.send('gmRest', { type: 'longo' })}>{t('Descanso longo', 'Long rest')}</button>
           </div>
-          <h4>Conceder XP</h4>
+          <h4>{t('Conceder XP', 'Grant XP')}</h4>
           <div className="row small">
             <input type="number" value={xp} onChange={(e) => setXp(+e.target.value)} />
-            <button className="btn sm gold" onClick={() => net.send('gmXp', { amount: xp, characterIds: Object.keys(v.characters) })}>Dar a todos</button>
+            <button className="btn sm gold" onClick={() => net.send('gmXp', { amount: xp, characterIds: Object.keys(v.characters) })}>{t('Dar a todos', 'Give to all')}</button>
           </div>
         </div>
       )}
 
       {tab === 'mesa' && (
         <div className="gm-body">
-          <h4>Narrar aos jogadores</h4>
-          <textarea rows={4} value={narr} onChange={(e) => setNarr(e.target.value)} placeholder="A porta range ao se abrir, revelando…" />
-          <button className="btn gold" disabled={!narr.trim()} onClick={() => { net.send('gmNarrate', { text: narr }); setNarr(''); }}>📜 Narrar</button>
-          <h4>Trilha sonora</h4>
+          <h4>{t('Narrar aos jogadores', 'Narrate to players')}</h4>
+          <textarea rows={4} value={narr} onChange={(e) => setNarr(e.target.value)} placeholder={t('A porta range ao se abrir, revelando…', 'The door creaks open, revealing…')} />
+          <button className="btn gold" disabled={!narr.trim()} onClick={() => { net.send('gmNarrate', { text: narr }); setNarr(''); }}>{t('📜 Narrar', '📜 Narrate')}</button>
+          <h4>{t('Trilha sonora', 'Soundtrack')}</h4>
           <div className="chip-row wrap">
             {(Object.keys(TRACKS) as (keyof typeof TRACKS)[]).map((t) => (
-              <button key={t} className={`chip wide${v.music === t ? ' sel' : ''}`} onClick={() => net.send('gmMusic', { track: t })}>{TRACKS[t]}</button>
+              <button key={t} className={`chip wide${v.music === t ? ' sel' : ''}`} onClick={() => net.send('gmMusic', { track: t })}>{n(TRACKS[t])}</button>
             ))}
           </div>
-          <h4>Configurações</h4>
-          <label className="check"><input type="checkbox" checked={v.settings.lockMovement} onChange={(e) => net.send('gmSettings', { lockMovement: e.target.checked })} /> Travar movimento no turno (só move no próprio turno)</label>
-          <label className="check"><input type="checkbox" checked={v.settings.autoDamage} onChange={(e) => net.send('gmSettings', { autoDamage: e.target.checked })} /> Aplicar dano automaticamente após acerto</label>
-          <label className="check"><input type="checkbox" checked={v.settings.showMonsterHp} onChange={(e) => net.send('gmSettings', { showMonsterHp: e.target.checked })} /> Mostrar PV dos monstros aos jogadores</label>
-          <h4>Jogadores</h4>
+          <h4>{t('Configurações', 'Settings')}</h4>
+          <label className="check"><input type="checkbox" checked={v.settings.lockMovement} onChange={(e) => net.send('gmSettings', { lockMovement: e.target.checked })} /> {t('Travar movimento no turno (só move no próprio turno)', 'Lock movement to turns (move only on your turn)')}</label>
+          <label className="check"><input type="checkbox" checked={v.settings.autoDamage} onChange={(e) => net.send('gmSettings', { autoDamage: e.target.checked })} /> {t('Aplicar dano automaticamente após acerto', 'Apply damage automatically after a hit')}</label>
+          <label className="check"><input type="checkbox" checked={v.settings.showMonsterHp} onChange={(e) => net.send('gmSettings', { showMonsterHp: e.target.checked })} /> {t('Mostrar PV dos monstros aos jogadores', 'Show monster HP to players')}</label>
+          <h4>{t('Jogadores', 'Players')}</h4>
           {v.players.map((p) => (
             <div key={p.userId} className="player-row">
               <span className="dot" style={{ background: p.color }} />
-              <b>{p.username}</b> {p.isGm && <em className="gm-tag">MESTRE</em>} <span className={`muted small`}>{p.online ? '🟢' : '⚫'}</span>
-              <span className="muted small">{p.characterId ? v.characters[p.characterId]?.name : 'sem herói'}</span>
+              <b>{p.username}</b> {p.isGm && <em className="gm-tag">{t('MESTRE', 'GM')}</em>} <span className={`muted small`}>{p.online ? '🟢' : '⚫'}</span>
+              <span className="muted small">{p.characterId ? v.characters[p.characterId]?.name : t('sem herói', 'no hero')}</span>
             </div>
           ))}
         </div>

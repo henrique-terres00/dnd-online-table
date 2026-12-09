@@ -76,22 +76,43 @@ export async function openDb(): Promise<Db> {
     };
   } else {
     const { PGlite } = await import('@electric-sql/pglite');
-    const dir = path.join(serverDir, 'data', 'pglite');
-    fs.mkdirSync(dir, { recursive: true });
-    let lite: InstanceType<typeof PGlite>;
+    const dataRoot = path.join(serverDir, 'data');
+    const pointerFile = path.join(dataRoot, '.pglite-dir');
+    let dir = path.join(dataRoot, 'pglite');
     try {
-      lite = new PGlite(dir);
-      await lite.waitReady;
-    } catch {
-      // Diretório corrompido (ex.: processo morto no meio de escrita). Preserva e recomeça limpo.
-      const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-      const backup = `${dir}-corrompido-${stamp}`;
-      try { fs.renameSync(dir, backup); } catch { /* segue mesmo sem backup */ }
-      console.warn(`[db] pglite corrompido movido para ${backup} — iniciando banco novo (dados locais zerados).`);
-      fs.mkdirSync(dir, { recursive: true });
-      lite = new PGlite(dir);
-      await lite.waitReady;
+      const saved = fs.readFileSync(pointerFile, 'utf8').trim();
+      if (saved && fs.existsSync(path.join(dataRoot, saved))) dir = path.join(dataRoot, saved);
+    } catch { /* sem ponteiro — usa o padrão */ }
+    let lite: InstanceType<typeof PGlite> | null = null;
+    let lastErr: unknown;
+    for (let attempt = 1; attempt <= 3 && !lite; attempt++) {
+      try {
+        const cand = new PGlite(dir);
+        await cand.waitReady;
+        lite = cand;
+      } catch (e) {
+        lastErr = e;
+        if (attempt >= 3) break;
+        await new Promise((r) => setTimeout(r, 600));
+        // Diretório corrompido (ex.: processo morto no meio de escrita). Renomear falha
+        // quando há watchers abertos (IDE/antivírus), então usa um diretório novo único.
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+        try { fs.renameSync(dir, `${dir}-corrompido-${stamp}`); } catch { /* segue mesmo sem mover */ }
+        const fresh = `${dir}-novo-${stamp}`;
+        console.warn(`[db] pglite indisponível (tentativa ${attempt}) — recriando em ${fresh}. Dados locais anteriores preservados no diretório antigo.`);
+        fs.mkdirSync(fresh, { recursive: true });
+        try {
+          const cand = new PGlite(fresh);
+          await cand.waitReady;
+          lite = cand;
+          dir = fresh;
+          break;
+        } catch (e2) { lastErr = e2; }
+      }
     }
+    if (!lite) throw lastErr;
+    // Lembra qual diretório está ativo para o próximo boot não criar outro.
+    try { fs.writeFileSync(pointerFile, path.basename(dir)); } catch { /* não-fatal */ }
     db = {
       kind: 'pglite',
       async query<T>(sql: string, params: unknown[] = []) { return (await lite.query<T>(sql, params)).rows; },

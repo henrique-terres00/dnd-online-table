@@ -1,4 +1,4 @@
-import type { RollEvent } from '@md/shared';
+import type { RollEvent } from '@dnd/shared';
 import { audio } from './audio';
 
 interface FlyingDie {

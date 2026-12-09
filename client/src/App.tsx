@@ -5,6 +5,7 @@ import Home from './screens/Home';
 import Create from './screens/Create';
 import Table from './screens/Table';
 import { titleArt } from './art';
+import { useT } from './i18n';
 
 export type Screen =
   | { name: 'login' }
@@ -13,6 +14,7 @@ export type Screen =
   | { name: 'table'; campaignId: string; roomId: string; isGm: boolean; title: string };
 
 export default function App() {
+  const { t } = useT();
   const [user, setUser] = useState<User | null>(getStoredUser());
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
   const [booting, setBooting] = useState(true);
@@ -41,8 +43,8 @@ export default function App() {
   if (booting) {
     return (
       <div className="boot" style={{ backgroundImage: `url("${titleArt()}")` }}>
-        <div className="boot-title">Masmorras <span>&</span> Dragões</div>
-        <div className="boot-sub">despertando os dados…</div>
+        <div className="boot-title">{t('Masmorras', 'Dungeons')} <span>&</span> {t('Dragões', 'Tables')}</div>
+        <div className="boot-sub">{t('despertando os dados…', 'waking the dice…')}</div>
       </div>
     );
   }

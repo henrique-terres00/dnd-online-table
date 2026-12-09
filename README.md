@@ -1,4 +1,4 @@
-# Masmorras & Dragões — As Profundezas de Khar-Morath
+# D&D Online Table — "Masmorras & Dragões" / "Dungeons & Tables"
 
 Mesa virtual multiplayer de D&D 5e para jogar online com os amigos: criação de
 ficha, rolagem de dados autoritativa no servidor (ninguém trapaceia), mapas

@@ -1,6 +1,6 @@
 import { Client, Room } from '@colyseus/sdk';
 import { getToken } from './api';
-import type { LogEntry, RollEvent, SceneView, TableView } from '@md/shared';
+import type { LogEntry, RollEvent, SceneView, TableView } from '@dnd/shared';
 
 export type ConnStatus = 'desconectado' | 'conectando' | 'conectado' | 'reconectando';
 
@@ -65,7 +65,7 @@ export class NetSession {
     this.setStatus('conectado');
   }
 
-  send<T extends keyof import('@md/shared').ClientMessages>(type: T, payload: import('@md/shared').ClientMessages[T]) {
+  send<T extends keyof import('@dnd/shared').ClientMessages>(type: T, payload: import('@dnd/shared').ClientMessages[T]) {
     this.room?.send(type, payload);
   }
   sendRaw(type: string, payload?: unknown) {

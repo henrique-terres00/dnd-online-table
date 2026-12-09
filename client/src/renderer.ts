@@ -1,7 +1,7 @@
 import {
   TILE_INFO, PROPS, TILE, canStand, dist, findPath, idx, personalVision,
   type SceneView, type TableView, type Tile, type TokenView, VISION_LONG,
-} from '@md/shared';
+} from '@dnd/shared';
 import { monsterImage, propImage, svgImage, portraitSvg } from './art';
 
 export type GmTool =
@@ -84,7 +84,7 @@ export class MapRenderer {
 
   destroy() { cancelAnimationFrame(this.raf); }
 
-  setData(scene: SceneView | null, view: TableView | null, isGm: boolean, myTokenId: string, myChar?: { race: import('@md/shared').RaceId; cls: import('@md/shared').ClassId; appearance: import('@md/shared').Appearance }) {
+  setData(scene: SceneView | null, view: TableView | null, isGm: boolean, myTokenId: string, myChar?: { race: import('@dnd/shared').RaceId; cls: import('@dnd/shared').ClassId; appearance: import('@dnd/shared').Appearance }) {
     this.isGm = isGm;
     this.myTokenId = myTokenId;
     const newScene = !this.scene || this.scene.id !== scene?.id;

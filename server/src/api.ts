@@ -5,7 +5,7 @@ import {
   createSession, deleteSession, hashPassword, inviteCode, newId,
   registerAttempt, tooManyAttempts, userFromToken, verifyPassword, type AuthUser,
 } from './auth';
-import { sanitizeSheet, validateNewSheet, type CharacterSheet } from '@md/shared';
+import { sanitizeSheet, validateNewSheet, type CharacterSheet } from '@dnd/shared';
 
 export interface ApiDeps { db: Db; ensureRoom: (campaignId: string) => Promise<string>; activeRoom: (campaignId: string) => string | null }
 

@@ -54,7 +54,7 @@ async function main() {
   process.on('SIGTERM', async () => { await gameServer.gracefullyShutdown(); process.exit(0); });
 
   await gameServer.listen(PORT);
-  console.log(`[mesa] Masmorras & Dragões ouvindo em http://localhost:${PORT}`);
+  console.log(`[mesa] D&D Online Table ouvindo em http://localhost:${PORT}`);
 }
 
 main().catch((e) => {

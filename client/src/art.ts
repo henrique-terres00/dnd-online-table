@@ -1,5 +1,5 @@
-import type { Appearance, ClassId, RaceId } from '@md/shared';
-import { CLASSES, RACES } from '@md/shared';
+import type { Appearance, ClassId, RaceId } from '@dnd/shared';
+import { CLASSES, RACES } from '@dnd/shared';
 
 const cache = new Map<string, string>();
 const uri = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;

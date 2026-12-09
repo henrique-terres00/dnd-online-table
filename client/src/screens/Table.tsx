@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import {
   ABILITY_NAMES, CLASSES, RACES, SKILLS, TRACKS, attacksOf, fmtMod, hpStatus,
   type Adv, type CheckRequest, type LogEntry, type RollEvent, type TokenView,
-} from '@md/shared';
+} from '@dnd/shared';
 import type { User } from '../api';
 import { NetSession } from '../net';
 import { MapRenderer, type GmTool } from '../renderer';
@@ -10,14 +10,14 @@ import { DiceAnimator } from '../diceAnim';
 import { audio } from '../audio';
 import { monsterUri, portraitUri } from '../art';
 import Sheet, { type RollReq } from './Sheet';
+import { LangToggle, useT } from '../i18n';
 import GmPanel from './GmPanel';
 import type { Screen } from '../App';
-
-const OUTCOME: Record<string, string> = { critico: 'CRÍTICO', acerto: 'Acerto', erro: 'Erro', sucesso: 'Sucesso', falha: 'Falha' };
 
 export default function Table({ user, campaignId, roomId, isGm, campaignName, go }: {
   user: User; campaignId: string; roomId: string; isGm: boolean; campaignName: string; go: (s: Screen) => void;
 }) {
+  const { t, n } = useT();
   const [net] = useState(() => new NetSession());
   const version = useSyncExternalStore(net.subscribe, () => net.version);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -64,7 +64,7 @@ export default function Table({ user, campaignId, roomId, isGm, campaignName, go
       onSfx: (k) => audio.play(k),
       onToast: (t) => toast(t.text, t.tone),
     });
-    net.connect(roomId, campaignId).catch((e) => toast(e instanceof Error ? e.message : 'Falha ao conectar', 'erro'));
+    net.connect(roomId, campaignId).catch((e) => toast(e instanceof Error ? e.message : t('Falha ao conectar', 'Failed to connect'), 'erro'));
     return () => { net.disconnect(); audio.stopTrack(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -172,7 +172,7 @@ export default function Table({ user, campaignId, roomId, isGm, campaignName, go
 
   if (!view) {
     return (
-      <div className="table-screen"><div className="boot"><div className="boot-title">Convocando os aventureiros…</div><div className="boot-sub">{net.status}</div></div></div>
+      <div className="table-screen"><div className="boot"><div className="boot-title">{t('Convocando os aventureiros…', 'Summoning the adventurers…')}</div><div className="boot-sub">{net.status}</div></div></div>
     );
   }
 
@@ -181,12 +181,13 @@ export default function Table({ user, campaignId, roomId, isGm, campaignName, go
   return (
     <div className="table-screen">
       <header className="table-top">
-        <button className="btn ghost sm" onClick={() => { net.disconnect(); go({ name: 'home' }); }}>← Taverna</button>
+        <button className="btn ghost sm" onClick={() => { net.disconnect(); go({ name: 'home' }); }}>← {t('Taverna', 'Tavern')}</button>
         <div className="tt-name">{view.name} <em className="muted small">· {view.scenes.find((s) => s.id === view.sceneId)?.name}</em></div>
-        <div className="tt-music">🎵 {TRACKS[view.music]}</div>
-        {isGm && <div className="tt-code">Código: <b>{view.inviteCode}</b></div>}
+        <div className="tt-music">🎵 {n(TRACKS[view.music])}</div>
+        {isGm && <div className="tt-code">{t('Código', 'Code')}: <b>{view.inviteCode}</b></div>}
+        <LangToggle />
         <div className={`conn ${net.status}`}>{net.status === 'conectado' ? '🟢' : net.status === 'reconectando' ? '🟡' : '🔴'} {net.status}</div>
-        <button className="btn ghost sm" onClick={() => toast(audio.toggleMute() ? 'Som desligado' : 'Som ligado')}>🔊</button>
+        <button className="btn ghost sm" onClick={() => toast(audio.toggleMute() ? t('Som desligado', 'Sound off') : t('Som ligado', 'Sound on'))}>🔊</button>
       </header>
 
       <div className="table-main">
@@ -221,7 +222,7 @@ export default function Table({ user, campaignId, roomId, isGm, campaignName, go
                 <div key={ck.id} className="check-card">
                   <b>{ck.label}</b>
                   {ck.dc && <span className="muted small">CD {ck.dc}</span>}
-                  {isGm ? <span className="muted small">aguardando {ck.targets.length}</span> : <button className="btn primary sm" onClick={() => doCheck(ck)}>Rolar{ck.adv !== 'normal' ? ` (${ck.adv})` : ''}</button>}
+                  {isGm ? <span className="muted small">{t('aguardando', 'waiting')} {ck.targets.length}</span> : <button className="btn primary sm" onClick={() => doCheck(ck)}>{t('Rolar', 'Roll')}{ck.adv !== 'normal' ? ` (${n(ck.adv)})` : ''}</button>}
                 </div>
               ))}
             </div>
@@ -233,13 +234,13 @@ export default function Table({ user, campaignId, roomId, isGm, campaignName, go
               <div className="ab-info">
                 <b>{myChar.name}</b>
                 <div className="hp-mini"><div style={{ width: `${(myChar.hp / Math.max(1, myChar.maxHp)) * 100}%` }} /></div>
-                <span className="muted xs">{myChar.hp}/{myChar.maxHp} PV · CA {view.tokens.find((t) => t.characterId === myChar.id)?.ac || '—'} · {hpStatus(myChar.hp, myChar.maxHp)}</span>
+                <span className="muted xs">{myChar.hp}/{myChar.maxHp} {t('PV', 'HP')} · {t('CA', 'AC')} {view.tokens.find((t) => t.characterId === myChar.id)?.ac || '—'} · {n(hpStatus(myChar.hp, myChar.maxHp))}</span>
               </div>
               <div className="ab-attacks">
                 {attacksOf(myChar).map((a) => (
-                  <button key={a.id} className="atk-btn" title={`${a.name} — ${fmtMod(a.toHit)} acerto, ${a.damage} ${a.damageType}`}
+                  <button key={a.id} className="atk-btn" title={`${n(a.name)} — ${fmtMod(a.toHit)} ${t('acerto', 'to hit')}, ${a.damage} ${n(a.damageType)}`}
                     onClick={() => attack(a.id, targetTok ?? undefined)}>
-                    {a.name}
+                    {n(a.name)}
                   </button>
                 ))}
                 {lastAtk && targetTok === null && <button className="atk-btn dmg" onClick={() => setLastAtk(null)}>✕</button>}
@@ -247,11 +248,11 @@ export default function Table({ user, campaignId, roomId, isGm, campaignName, go
               {lastAtk && (
                 <div className="ab-damage">
                   <button className="atk-btn dmg" onClick={() => { damage(lastAtk.attackId || attacksOf(myChar)[0].id, lastAtk.crit, lastAtk.tokenId || targetTok || undefined); setLastAtk(null); }}>
-                    {lastAtk.crit ? '💥 Dano CRÍTICO' : '🎲 Rolar Dano'}
+                    {lastAtk.crit ? t('💥 Dano CRÍTICO', '💥 CRITICAL Damage') : t('🎲 Rolar Dano', '🎲 Roll Damage')}
                   </button>
                 </div>
               )}
-              {targetToken && <div className="ab-target">🎯 {targetToken.name} <button className="mini" onClick={() => setTargetTok(null)}>✕</button></div>}
+              {targetToken && <div className="ab-target">🎯 {n(targetToken.name)} <button className="mini" onClick={() => setTargetTok(null)}>✕</button></div>}
               <div className="adv-tog">
                 {(['desvantagem', 'normal', 'vantagem'] as Adv[]).map((a) => (
                   <button key={a} className={adv === a ? 'on' : ''} onClick={() => setAdv(a)}>{a === 'normal' ? '±' : a === 'vantagem' ? '▲▲' : '▼▼'}</button>
@@ -268,24 +269,24 @@ export default function Table({ user, campaignId, roomId, isGm, campaignName, go
             </div>
           )}
           <div className="toasts">{toasts.map((t) => <div key={t.id} className={`toast ${t.tone}`}>{t.text}</div>)}</div>
-          <div className="map-help">arraste o token · duplo-clique = ping · scroll = zoom · botão direito = mover câmera</div>
+          <div className="map-help">{t('arraste o token · duplo-clique = ping · scroll = zoom · botão direito = mover câmera', 'drag the token · double-click = ping · scroll = zoom · right-drag = move camera')}</div>
         </div>
 
         <aside className="table-side">
           <nav className="side-tabs">
-            <button className={rightTab === 'chat' ? 'on' : ''} onClick={() => setRightTab('chat')}>Crônica</button>
-            <button className={rightTab === 'ficha' ? 'on' : ''} onClick={() => setRightTab('ficha')}>Ficha</button>
-            {isGm && <button className={rightTab === 'mestre' ? 'on' : ''} onClick={() => setRightTab('mestre')}>Mestre</button>}
+            <button className={rightTab === 'chat' ? 'on' : ''} onClick={() => setRightTab('chat')}>{t('Crônica', 'Chronicle')}</button>
+            <button className={rightTab === 'ficha' ? 'on' : ''} onClick={() => setRightTab('ficha')}>{t('Ficha', 'Sheet')}</button>
+            {isGm && <button className={rightTab === 'mestre' ? 'on' : ''} onClick={() => setRightTab('mestre')}>{t('Mestre', 'GM')}</button>}
           </nav>
 
           {rightTab === 'chat' && (
             <div className="chat-wrap">
               <div className="log-list">
-                {net.log.map((e) => <LogRow key={e.id} e={e} />)}
+                {net.log.map((e) => <LogRow key={e.id} e={e} n={n} />)}
                 <div ref={logEndRef} />
               </div>
               <div className="chat-in">
-                <input value={chatText} onChange={(e) => setChatText(e.target.value)} placeholder="Fale com a mesa… (/r 2d6)"
+                <input value={chatText} onChange={(e) => setChatText(e.target.value)} placeholder={t('Fale com a mesa… (/r 2d6)', 'Talk to the table… (/r 2d6)')}
                   onKeyDown={(e) => { if (e.key === 'Enter' && chatText.trim()) { net.send('chat', { text: chatText.trim() }); setChatText(''); } }} />
                 <button className="btn primary sm" onClick={() => { if (chatText.trim()) { net.send('chat', { text: chatText.trim() }); setChatText(''); } }}>➤</button>
               </div>
@@ -295,7 +296,7 @@ export default function Table({ user, campaignId, roomId, isGm, campaignName, go
                 ))}
                 <input className="dice-expr" value={expr} onChange={(e) => setExpr(e.target.value)} placeholder="2d6+3"
                   onKeyDown={(e) => { if (e.key === 'Enter' && expr.trim()) { net.send('roll', { expr: expr.trim(), adv }); } }} />
-                <button className="btn gold sm" onClick={() => { if (expr.trim()) net.send('roll', { expr: expr.trim(), adv }); }}>Rolar</button>
+                <button className="btn gold sm" onClick={() => { if (expr.trim()) net.send('roll', { expr: expr.trim(), adv }); }}>{t('Rolar', 'Roll')}</button>
               </div>
             </div>
           )}
@@ -309,8 +310,8 @@ export default function Table({ user, campaignId, roomId, isGm, campaignName, go
                 onUpdate={(c) => net.send('sheetUpdate', { sheet: c })} onClose={() => setRightTab('chat')} />
             ) : (
               <div className="empty-side">
-                <p>Escolha um herói para esta mesa no lobby.</p>
-                <button className="btn primary" onClick={() => go({ name: 'home' })}>Ir ao lobby</button>
+                <p>{t('Escolha um herói para esta mesa no lobby.', 'Pick a hero for this table in the lobby.')}</p>
+                <button className="btn primary" onClick={() => go({ name: 'home' })}>{t('Ir ao lobby', 'Go to lobby')}</button>
               </div>
             )
           )}
@@ -322,9 +323,9 @@ export default function Table({ user, campaignId, roomId, isGm, campaignName, go
       {narrate && (
         <div className="modal-veil" onClick={() => setNarrate(null)}>
           <div className="narrate-card" onClick={(e) => e.stopPropagation()}>
-            <div className="n-title">{narrate.title ?? 'O Mestre narra'}</div>
+            <div className="n-title">{narrate.title ?? t('O Mestre narra', 'The GM narrates')}</div>
             <p>{narrate.text}</p>
-            <button className="btn primary" onClick={() => setNarrate(null)}>Continuar</button>
+            <button className="btn primary" onClick={() => setNarrate(null)}>{t('Continuar', 'Continue')}</button>
           </div>
         </div>
       )}
@@ -332,7 +333,7 @@ export default function Table({ user, campaignId, roomId, isGm, campaignName, go
   );
 }
 
-function LogRow({ e }: { e: LogEntry }) {
+function LogRow({ e, n }: { e: LogEntry; n: (s: string) => string }) {
   if (e.kind === 'chat') {
     return <div className="log chat"><b style={{ color: e.color }}>{e.author}:</b> {e.text}</div>;
   }
@@ -345,9 +346,9 @@ function LogRow({ e }: { e: LogEntry }) {
     return (
       <div className={`log roll ${r.outcome ?? ''}`}>
         <b style={{ color: e.color }}>{e.author}</b> {r.label}
-        <span className="roll-detail">{r.secret && r.result.total === -1 ? '(rolagem secreta)' : `[${dice}]${r.result.modifier ? ` ${r.result.modifier > 0 ? '+' : '−'}${Math.abs(r.result.modifier)}` : ''} = `}</span>
+        <span className="roll-detail">{r.secret && r.result.total === -1 ? n('(rolagem secreta)') : `[${dice}]${r.result.modifier ? ` ${r.result.modifier > 0 ? '+' : '−'}${Math.abs(r.result.modifier)}` : ''} = `}</span>
         {r.result.total !== -1 && <b className={`total${r.result.crit ? ' crit' : r.result.fumble ? ' fumble' : ''}`}>{r.result.total}</b>}
-        {r.outcome && <em className={`outcome ${r.outcome}`}>{OUTCOME[r.outcome] ?? r.outcome}</em>}
+        {r.outcome && <em className={`outcome ${r.outcome}`}>{n(({ critico: 'CRÍTICO', acerto: 'Acerto', erro: 'Erro', sucesso: 'Sucesso', falha: 'Falha' } as Record<string, string>)[r.outcome] ?? r.outcome)}</em>}
         {r.dc ? <span className="muted xs"> CD {r.dc}</span> : null}
       </div>
     );

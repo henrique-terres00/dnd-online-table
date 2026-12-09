@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, type CampaignSummary, type User } from '../api';
-import type { CharacterSheet } from '@md/shared';
-import { CLASSES, RACES, hpStatus } from '@md/shared';
+import type { CharacterSheet } from '@dnd/shared';
+import { CLASSES, RACES, hpStatus } from '@dnd/shared';
 import { portraitUri, titleArt } from '../art';
 import { audio } from '../audio';
+import { LangToggle, useT } from '../i18n';
 import type { Screen } from '../App';
 
 export default function Home({ user, go, onLogout }: { user: User; go: (s: Screen) => void; onLogout: () => void }) {
+  const { t, n } = useT();
   const [chars, setChars] = useState<CharacterSheet[]>([]);
   const [camps, setCamps] = useState<CampaignSummary[]>([]);
   const [joinCode, setJoinCode] = useState('');
@@ -20,8 +22,8 @@ export default function Home({ user, go, onLogout }: { user: User; go: (s: Scree
       const [c, p] = await Promise.all([api.characters(), api.campaigns()]);
       setChars(c.characters);
       setCamps(p.campaigns);
-    } catch (e) { setErr(e instanceof Error ? e.message : 'Erro ao carregar'); }
-  }, []);
+    } catch (e) { setErr(e instanceof Error ? e.message : t('Erro ao carregar', 'Failed to load')); }
+  }, [t]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -30,7 +32,7 @@ export default function Home({ user, go, onLogout }: { user: User; go: (s: Scree
     try {
       const r = await api.room(c.id);
       go({ name: 'table', campaignId: c.id, roomId: r.roomId, isGm: r.isGm, title: c.name });
-    } catch (e) { setErr(e instanceof Error ? e.message : 'Erro'); } finally { setBusy(false); }
+    } catch (e) { setErr(e instanceof Error ? e.message : t('Erro', 'Error')); } finally { setBusy(false); }
   };
 
   const enter = async (c: CampaignSummary) => {
@@ -55,7 +57,7 @@ export default function Home({ user, go, onLogout }: { user: User; go: (s: Scree
       setCampName('');
       audio.play('nivel');
       await load();
-    } catch (e) { setErr(e instanceof Error ? e.message : 'Erro'); } finally { setBusy(false); }
+    } catch (e) { setErr(e instanceof Error ? e.message : t('Erro', 'Error')); } finally { setBusy(false); }
   };
 
   const joinCampaign = async () => {
@@ -66,17 +68,18 @@ export default function Home({ user, go, onLogout }: { user: User; go: (s: Scree
       setJoinCode('');
       await load();
       setPickFor(r.campaign);
-    } catch (e) { setErr(e instanceof Error ? e.message : 'Erro'); } finally { setBusy(false); }
+    } catch (e) { setErr(e instanceof Error ? e.message : t('Erro', 'Error')); } finally { setBusy(false); }
   };
 
   return (
     <div className="screen home-screen" style={{ backgroundImage: `url("${titleArt()}")` }}>
       <div className="home-veil" />
       <header className="home-header">
-        <div className="brand">Masmorras <em>&</em> Dragões</div>
+        <div className="brand">{t('Masmorras', 'Dungeons')} <em>&</em> {t('Dragões', 'Tables')}</div>
         <div className="home-user">
+          <LangToggle />
           <span className="who">{user.username}</span>
-          <button className="btn ghost sm" onClick={onLogout}>Sair</button>
+          <button className="btn ghost sm" onClick={onLogout}>{t('Sair', 'Log out')}</button>
         </div>
       </header>
 
@@ -85,22 +88,22 @@ export default function Home({ user, go, onLogout }: { user: User; go: (s: Scree
       <div className="home-grid">
         <section className="panel">
           <div className="panel-head">
-            <h2>Seus Heróis</h2>
-            <button className="btn primary sm" onClick={() => go({ name: 'create' })}>+ Novo Personagem</button>
+            <h2>{t('Seus Heróis', 'Your Heroes')}</h2>
+            <button className="btn primary sm" onClick={() => go({ name: 'create' })}>{t('+ Novo Personagem', '+ New Character')}</button>
           </div>
-          {chars.length === 0 && <p className="muted">Nenhum herói forjado ainda. Crie o primeiro!</p>}
+          {chars.length === 0 && <p className="muted">{t('Nenhum herói forjado ainda. Crie o primeiro!', 'No heroes forged yet. Create the first!')}</p>}
           <div className="char-list">
             {chars.map((c) => (
               <div key={c.id} className="char-card">
                 <img src={portraitUri(c.race, c.cls, c.appearance)} alt="" />
                 <div className="cc-info">
                   <div className="cc-name">{c.name}</div>
-                  <div className="cc-sub">{RACES[c.race].name} · {CLASSES[c.cls].name} · Nv {c.level}</div>
-                  <div className="cc-sub small">{hpStatus(c.hp, c.maxHp)} · {c.xp} XP</div>
+                  <div className="cc-sub">{n(RACES[c.race].name)} · {n(CLASSES[c.cls].name)} · {t('Nv', 'Lv')} {c.level}</div>
+                  <div className="cc-sub small">{n(hpStatus(c.hp, c.maxHp))} · {c.xp} XP</div>
                 </div>
                 <div className="cc-actions">
-                  <button className="btn ghost sm" onClick={() => go({ name: 'create', edit: c.id })}>Editar</button>
-                  <button className="btn danger sm" onClick={async () => { if (confirm(`Excluir ${c.name}?`)) { await api.deleteCharacter(c.id); await load(); } }}>✕</button>
+                  <button className="btn ghost sm" onClick={() => go({ name: 'create', edit: c.id })}>{t('Editar', 'Edit')}</button>
+                  <button className="btn danger sm" onClick={async () => { if (confirm(t(`Excluir ${c.name}?`, `Delete ${c.name}?`))) { await api.deleteCharacter(c.id); await load(); } }}>✕</button>
                 </div>
               </div>
             ))}
@@ -108,31 +111,31 @@ export default function Home({ user, go, onLogout }: { user: User; go: (s: Scree
         </section>
 
         <section className="panel">
-          <div className="panel-head"><h2>Suas Mesas</h2></div>
+          <div className="panel-head"><h2>{t('Suas Mesas', 'Your Tables')}</h2></div>
           <div className="join-row">
-            <input className="code-input" placeholder="Código de convite" value={joinCode} onChange={(e) => setJoinCode(e.target.value.toUpperCase())} maxLength={8} />
-            <button className="btn primary" disabled={busy || joinCode.trim().length < 4} onClick={joinCampaign}>Entrar</button>
+            <input className="code-input" placeholder={t('Código de convite', 'Invite code')} value={joinCode} onChange={(e) => setJoinCode(e.target.value.toUpperCase())} maxLength={8} />
+            <button className="btn primary" disabled={busy || joinCode.trim().length < 4} onClick={joinCampaign}>{t('Entrar', 'Join')}</button>
           </div>
           <div className="join-row">
-            <input placeholder="Nome da nova campanha" value={campName} onChange={(e) => setCampName(e.target.value)} maxLength={60} />
-            <button className="btn gold" disabled={busy || campName.trim().length < 3} onClick={createCampaign}>Criar como Mestre</button>
+            <input placeholder={t('Nome da nova campanha', 'New campaign name')} value={campName} onChange={(e) => setCampName(e.target.value)} maxLength={60} />
+            <button className="btn gold" disabled={busy || campName.trim().length < 3} onClick={createCampaign}>{t('Criar como Mestre', 'Create as GM')}</button>
           </div>
           <div className="camp-list">
             {camps.map((c) => (
               <div key={c.id} className="camp-card">
                 <div className="cc-info">
-                  <div className="cc-name">{c.name} {c.isGm && <span className="gm-tag">MESTRE</span>}</div>
-                  <div className="cc-sub small">Código: <b className="code">{c.invite_code}</b> · {c.members} na mesa{c.char_name ? ` · jogando como ${c.char_name}` : ''}</div>
+                  <div className="cc-name">{c.name} {c.isGm && <span className="gm-tag">{t('MESTRE', 'GM')}</span>}</div>
+                  <div className="cc-sub small">{t('Código', 'Code')}: <b className="code">{c.invite_code}</b> · {c.members} {t('na mesa', 'at the table')}{c.char_name ? ` · ${t('jogando como', 'playing as')} ${c.char_name}` : ''}</div>
                 </div>
                 <div className="cc-actions">
                   {c.isGm
-                    ? <button className="btn danger sm" onClick={async () => { if (confirm('Excluir a campanha e todo o progresso?')) { await api.deleteCampaign(c.id); await load(); } }}>✕</button>
-                    : <button className="btn ghost sm" onClick={async () => { if (confirm('Sair desta mesa?')) { await api.leaveCampaign(c.id); await load(); } }}>Sair</button>}
-                  <button className="btn primary" disabled={busy} onClick={() => void enter(c)}>{c.isGm ? 'Abrir Mesa' : c.character_id ? 'Jogar' : 'Escolher Herói'}</button>
+                    ? <button className="btn danger sm" onClick={async () => { if (confirm(t('Excluir a campanha e todo o progresso?', 'Delete the campaign and all progress?'))) { await api.deleteCampaign(c.id); await load(); } }}>✕</button>
+                    : <button className="btn ghost sm" onClick={async () => { if (confirm(t('Sair desta mesa?', 'Leave this table?'))) { await api.leaveCampaign(c.id); await load(); } }}>{t('Sair', 'Leave')}</button>}
+                  <button className="btn primary" disabled={busy} onClick={() => void enter(c)}>{c.isGm ? t('Abrir Mesa', 'Open Table') : c.character_id ? t('Jogar', 'Play') : t('Escolher Herói', 'Pick Hero')}</button>
                 </div>
               </div>
             ))}
-            {camps.length === 0 && <p className="muted">Crie uma campanha como Mestre ou entre com um código.</p>}
+            {camps.length === 0 && <p className="muted">{t('Crie uma campanha como Mestre ou entre com um código.', 'Create a campaign as GM or join with a code.')}</p>}
           </div>
         </section>
       </div>
@@ -140,7 +143,7 @@ export default function Home({ user, go, onLogout }: { user: User; go: (s: Scree
       {pickFor && (
         <div className="modal-veil" onClick={() => setPickFor(null)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <h3>{pickFor.isGm ? `Entrar com um herói em "${pickFor.name}"?` : `Escolha seu herói para "${pickFor.name}"`}</h3>
+            <h3>{pickFor.isGm ? t(`Entrar com um herói em "${pickFor.name}"?`, `Enter with a hero in "${pickFor.name}"?`) : t(`Escolha seu herói para "${pickFor.name}"`, `Choose your hero for "${pickFor.name}"`)}</h3>
             <div className="char-list">
               {chars.map((c) => (
                 <div key={c.id} className="char-card clickable" onClick={async () => {
@@ -151,7 +154,7 @@ export default function Home({ user, go, onLogout }: { user: User; go: (s: Scree
                   <img src={portraitUri(c.race, c.cls, c.appearance)} alt="" />
                   <div className="cc-info">
                     <div className="cc-name">{c.name}</div>
-                    <div className="cc-sub">{RACES[c.race].name} · {CLASSES[c.cls].name} · Nv {c.level}</div>
+                    <div className="cc-sub">{n(RACES[c.race].name)} · {n(CLASSES[c.cls].name)} · {t('Nv', 'Lv')} {c.level}</div>
                   </div>
                 </div>
               ))}
@@ -161,9 +164,9 @@ export default function Home({ user, go, onLogout }: { user: User; go: (s: Scree
                 if (pickFor.character_id) await api.setCharacter(pickFor.id, null);
                 setPickFor(null);
                 await openTable({ ...pickFor, character_id: null });
-              }}>Entrar só como Mestre (sem herói)</button>
+              }}>{t('Entrar só como Mestre (sem herói)', 'Enter as GM only (no hero)')}</button>
             )}
-            <button className="btn ghost" onClick={() => { setPickFor(null); go({ name: 'create' }); }}>+ Criar novo herói</button>
+            <button className="btn ghost" onClick={() => { setPickFor(null); go({ name: 'create' }); }}>{t('+ Criar novo herói', '+ Create new hero')}</button>
           </div>
         </div>
       )}

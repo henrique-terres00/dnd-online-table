@@ -13,7 +13,7 @@ import {
   type Ability, type Adv, type CharacterSheet, type CheckRequest, type InitiativeState, type LogEntry,
   type MonsterDef, type Prop, type RollEvent, type RollKind, type Scene, type SceneView, type TableSettings, type TokenView,
   type TableView, type ThemeId, type Tile, type Token, type Track,
-} from '@md/shared';
+} from '@dnd/shared';
 
 let DB: Db;
 export function setDb(db: Db) { DB = db; }

@@ -1,5 +1,5 @@
 {
-  "name": "@md/server",
+  "name": "@dnd/server",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -14,7 +14,7 @@
     "@colyseus/schema": "5.0.52",
     "@colyseus/ws-transport": "0.18.5",
     "@electric-sql/pglite": "0.6.1",
-    "@md/shared": "1.0.0",
+    "@dnd/shared": "1.0.0",
     "express": "4.22.3",
     "pg": "8.23.1",
     "tsx": "4.19.2"

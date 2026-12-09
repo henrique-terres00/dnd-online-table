@@ -3,7 +3,7 @@
 # quando o Render pedir durante o Apply do blueprint.
 services:
   - type: web
-    name: masmorras-e-dragoes
+    name: dnd-online-table
     runtime: node
     plan: free
     buildCommand: npm install && npm run build
