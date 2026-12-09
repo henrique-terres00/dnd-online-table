@@ -480,7 +480,8 @@ input:disabled, textarea:disabled, select:disabled { opacity: 0.55; }
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 .lang-toggle:hover { border-color: var(--gold); box-shadow: 0 0 12px rgba(201,168,106,0.25); }
-.lang-toggle span { opacity: 0.45; transition: opacity 0.2s; white-space: nowrap; }
+.lang-toggle span { opacity: 0.45; transition: opacity 0.2s; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+.lang-toggle .flag { width: 17px; height: 12px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,0.45); flex-shrink: 0; }
 .lang-toggle span.on { opacity: 1; color: var(--gold); font-weight: 600; }
 .lang-toggle .lt-sep { width: 1px; height: 14px; background: rgba(201,168,106,0.35); }
 .lang-toggle.login-lang { position: fixed; top: 18px; right: 22px; z-index: 30; }

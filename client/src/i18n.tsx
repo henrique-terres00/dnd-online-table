@@ -222,7 +222,26 @@ export function useT() {
   return { lang, t, n };
 }
 
-/** Toggle 🇧🇷/🇬🇧 — vai no canto superior das telas. */
+const FlagBR = () => (
+  <svg className="flag" viewBox="0 0 20 14" aria-hidden>
+    <rect width="20" height="14" fill="#009c3b" />
+    <path d="M10 1.8 18.2 7 10 12.2 1.8 7Z" fill="#ffdf00" />
+    <circle cx="10" cy="7" r="3" fill="#002776" />
+    <path d="M7.3 6.1a6 6 0 0 1 5.6 2.4" stroke="#fff" strokeWidth="0.55" fill="none" />
+  </svg>
+);
+
+const FlagGB = () => (
+  <svg className="flag" viewBox="0 0 20 12" aria-hidden>
+    <rect width="20" height="12" fill="#012169" />
+    <path d="M0 0l20 12M20 0L0 12" stroke="#fff" strokeWidth="2.4" />
+    <path d="M0 0l20 12M20 0L0 12" stroke="#c8102e" strokeWidth="0.9" />
+    <path d="M10 0v12M0 6h20" stroke="#fff" strokeWidth="3.6" />
+    <path d="M10 0v12M0 6h20" stroke="#c8102e" strokeWidth="2" />
+  </svg>
+);
+
+/** Toggle Brasil/Reino Unido — vai no canto superior das telas. */
 export function LangToggle({ className }: { className?: string }) {
   const { lang, setLang } = useLang();
   return (
@@ -232,9 +251,9 @@ export function LangToggle({ className }: { className?: string }) {
       title={lang === 'pt' ? 'Switch to English' : 'Mudar para Português'}
       aria-label="language"
     >
-      <span className={lang === 'pt' ? 'on' : ''}>🇧🇷 PT</span>
+      <span className={lang === 'pt' ? 'on' : ''}><FlagBR /> PT</span>
       <span className="lt-sep" />
-      <span className={lang === 'en' ? 'on' : ''}>🇬🇧 EN</span>
+      <span className={lang === 'en' ? 'on' : ''}><FlagGB /> EN</span>
     </button>
   );
 }
