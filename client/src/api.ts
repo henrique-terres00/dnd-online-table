@@ -25,9 +25,13 @@ export class ApiError extends Error {
   constructor(status: number, message: string) { super(message); this.status = status; }
 }
 
+// Em dev (Vite), fala direto com o servidor em :2580 — proxy de WS no dev
+// server derruba o Vite inteiro quando uma conexão fecha abruptamente.
+const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? (import.meta.env.DEV ? 'http://localhost:2580' : '');
+
 async function call<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const token = getToken();
-  const res = await fetch(path, {
+  const res = await fetch(API_BASE + path, {
     method,
     headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
     body: body === undefined ? undefined : JSON.stringify(body),

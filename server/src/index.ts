@@ -25,6 +25,14 @@ async function main() {
     greet: false,
     express: (app) => {
       app.set('trust proxy', 1);
+      // CORS: em dev o client (Vite :5173) fala direto com este servidor.
+      app.use((req, res, next) => {
+        res.setHeader('Access-Control-Allow-Origin', (req.headers.origin as string) ?? '*');
+        res.setHeader('Access-Control-Allow-Headers', 'content-type, authorization');
+        res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+        if (req.method === 'OPTIONS') { res.sendStatus(204); return; }
+        next();
+      });
       mountApi(app, { db, ensureRoom, activeRoom });
       // serve o client buildado (produção) + fallback de SPA
       if (fs.existsSync(CLIENT_DIST)) {
@@ -53,3 +61,4 @@ main().catch((e) => {
   console.error('Falha ao iniciar:', e);
   process.exit(1);
 });
+

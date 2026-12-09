@@ -37,7 +37,8 @@ export class NetSession {
     this.disconnect();
     this.setStatus('conectando');
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-    const client = new Client(`${proto}://${location.host}`);
+    const endpoint = (import.meta.env.VITE_SERVER_URL as string | undefined) ?? (import.meta.env.DEV ? 'ws://localhost:2580' : `${proto}://${location.host}`);
+    const client = new Client(endpoint);
     client.auth.token = getToken() ?? '';
     try {
       this.room = await client.joinById(roomId, { campaignId });
