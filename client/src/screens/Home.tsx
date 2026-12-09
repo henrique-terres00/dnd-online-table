@@ -34,7 +34,12 @@ export default function Home({ user, go, onLogout }: { user: User; go: (s: Scree
   };
 
   const enter = async (c: CampaignSummary) => {
-    if (!c.isGm && !c.character_id) {
+    if (c.isGm) {
+      if (chars.length || c.character_id) { setPickFor(c); return; }
+      await openTable(c);
+      return;
+    }
+    if (!c.character_id) {
       if (!chars.length) { go({ name: 'create' }); return; }
       setPickFor(c);
       return;
@@ -135,7 +140,7 @@ export default function Home({ user, go, onLogout }: { user: User; go: (s: Scree
       {pickFor && (
         <div className="modal-veil" onClick={() => setPickFor(null)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <h3>Escolha seu herói para "{pickFor.name}"</h3>
+            <h3>{pickFor.isGm ? `Entrar com um herói em "${pickFor.name}"?` : `Escolha seu herói para "${pickFor.name}"`}</h3>
             <div className="char-list">
               {chars.map((c) => (
                 <div key={c.id} className="char-card clickable" onClick={async () => {
@@ -151,6 +156,13 @@ export default function Home({ user, go, onLogout }: { user: User; go: (s: Scree
                 </div>
               ))}
             </div>
+            {pickFor.isGm && (
+              <button className="btn ghost" onClick={async () => {
+                if (pickFor.character_id) await api.setCharacter(pickFor.id, null);
+                setPickFor(null);
+                await openTable({ ...pickFor, character_id: null });
+              }}>Entrar só como Mestre (sem herói)</button>
+            )}
             <button className="btn ghost" onClick={() => { setPickFor(null); go({ name: 'create' }); }}>+ Criar novo herói</button>
           </div>
         </div>

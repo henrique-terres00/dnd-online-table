@@ -3,4 +3,4 @@ dist
 server/data
 .env
 
-server/data/pglite-corrompida-*/
+server/data/pglite-corrompid*/

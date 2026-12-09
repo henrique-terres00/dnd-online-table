@@ -78,8 +78,20 @@ export async function openDb(): Promise<Db> {
     const { PGlite } = await import('@electric-sql/pglite');
     const dir = path.join(serverDir, 'data', 'pglite');
     fs.mkdirSync(dir, { recursive: true });
-    const lite = new PGlite(dir);
-    await lite.waitReady;
+    let lite: InstanceType<typeof PGlite>;
+    try {
+      lite = new PGlite(dir);
+      await lite.waitReady;
+    } catch {
+      // Diretório corrompido (ex.: processo morto no meio de escrita). Preserva e recomeça limpo.
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const backup = `${dir}-corrompido-${stamp}`;
+      try { fs.renameSync(dir, backup); } catch { /* segue mesmo sem backup */ }
+      console.warn(`[db] pglite corrompido movido para ${backup} — iniciando banco novo (dados locais zerados).`);
+      fs.mkdirSync(dir, { recursive: true });
+      lite = new PGlite(dir);
+      await lite.waitReady;
+    }
     db = {
       kind: 'pglite',
       async query<T>(sql: string, params: unknown[] = []) { return (await lite.query<T>(sql, params)).rows; },

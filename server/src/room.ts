@@ -121,6 +121,8 @@ export class MesaRoom extends Room {
   // ---------- join / leave ----------
   async onJoin(client: Client, options: { campaignId?: string }, auth: { id: string; username: string }) {
     if (options?.campaignId !== this.campaign.id) { client.leave(4000, 'Sala incorreta'); return; }
+    // Quem entrou na campanha (ou vinculou herói) depois da sala abrir ainda não está no cache.
+    await this.refreshMembers();
     const member = this.members.get(auth.id);
     if (!member) { client.leave(4001, 'Você não é membro desta mesa'); return; }
     const onlineCount = new Set(this.sessions.values()).size;

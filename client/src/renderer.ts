@@ -114,9 +114,18 @@ export class MapRenderer {
     const s = this.scene;
     if (!s) return;
     const mine = this.sceneToken(this.myTokenId);
-    const c = mine ?? s.start;
-    this.cam.x = this.targetCam.x = (c.x + 0.5) * this.TILE_PX;
-    this.cam.y = this.targetCam.y = (c.y + 0.5) * this.TILE_PX;
+    if (mine) {
+      this.cam.x = this.targetCam.x = (mine.x + 0.5) * this.TILE_PX;
+      this.cam.y = this.targetCam.y = (mine.y + 0.5) * this.TILE_PX;
+      return;
+    }
+    // Sem token próprio (Mestre ou espectador): enquadra o mapa inteiro.
+    const r = this.canvas.getBoundingClientRect();
+    const mapW = s.w * this.TILE_PX, mapH = s.h * this.TILE_PX;
+    const zoom = Math.min(1.3, Math.max(0.3, Math.min(r.width / (mapW + 60), r.height / (mapH + 60))));
+    this.cam.zoom = this.targetCam.zoom = zoom;
+    this.cam.x = this.targetCam.x = mapW / 2;
+    this.cam.y = this.targetCam.y = mapH / 2;
   }
 
   private sceneToken(id: string) {

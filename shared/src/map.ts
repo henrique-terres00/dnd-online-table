@@ -77,7 +77,7 @@ export interface Token {
   conditions: string[];
 }
 
-export type ThemeId = 'cripta' | 'caverna' | 'fortaleza' | 'covil' | 'floresta' | 'taverna';
+export type ThemeId = 'cripta' | 'caverna' | 'fortaleza' | 'covil' | 'floresta' | 'taverna' | 'vazio';
 export const THEMES: Record<ThemeId, { name: string; ambient: number; desc: string }> = {
   cripta: { name: 'Cripta Esquecida', ambient: 0, desc: 'Salões de pedra fria e túmulos violados.' },
   caverna: { name: 'Cavernas Gotejantes', ambient: 0, desc: 'Túneis naturais, lagos subterrâneos e fungos luminosos.' },
@@ -85,6 +85,7 @@ export const THEMES: Record<ThemeId, { name: string; ambient: number; desc: stri
   covil: { name: 'Covil do Dragão', ambient: 0.05, desc: 'Basalto negro, rios de lava e tesouros ardentes.' },
   floresta: { name: 'Floresta Sombria', ambient: 0.55, desc: 'Árvores ancestrais, trilhas e clareiras.' },
   taverna: { name: 'Taverna do Javali Dourado', ambient: 0.6, desc: 'Um refúgio quente com cerveja e boatos.' },
+  vazio: { name: 'Sala em Branco', ambient: 0.45, desc: 'Um salão vazio — desenhe o mapa com o pincel do Mestre.' },
 };
 export const THEME_IDS = Object.keys(THEMES) as ThemeId[];
 
@@ -467,6 +468,12 @@ function genTavern(w: number, h: number, rnd: () => number): GenOut {
   return { tiles: t, props, start: { x: doorX, y: h - 2 }, rooms: [] };
 }
 
+function genBlank(w: number, h: number): GenOut {
+  const t = grid(w, h, TILE.ROCK);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) t[y * w + x] = TILE.FLOOR;
+  return { tiles: t, props: [], start: { x: Math.floor(w / 2), y: Math.floor(h / 2) }, rooms: [] };
+}
+
 export function generateScene(opts: { id: string; name: string; theme: ThemeId; w: number; h: number; seed: number }): Scene {
   const w = Math.max(20, Math.min(MAX_W, Math.round(opts.w)));
   const h = Math.max(16, Math.min(MAX_H, Math.round(opts.h)));
@@ -474,7 +481,8 @@ export function generateScene(opts: { id: string; name: string; theme: ThemeId; 
   const out = opts.theme === 'caverna' ? genCave(w, h, rnd)
     : opts.theme === 'floresta' ? genForest(w, h, rnd)
       : opts.theme === 'taverna' ? genTavern(w, h, rnd)
-        : genDungeon(w, h, rnd, opts.theme);
+        : opts.theme === 'vazio' ? genBlank(w, h)
+          : genDungeon(w, h, rnd, opts.theme);
   return {
     id: opts.id, name: opts.name, theme: opts.theme, w, h,
     tiles: out.tiles.join(''),
