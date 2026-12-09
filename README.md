@@ -70,24 +70,21 @@ túnel (ex.: `cloudflared tunnel`).
 Sessões usam tokens opacos guardados no banco — não há segredo JWT para configurar.
 O schema do banco é criado automaticamente no primeiro boot (`CREATE TABLE IF NOT EXISTS`).
 
-### Deploy no Render (tudo junto)
+### Deploy: Render (site) + Supabase (banco) — tudo grátis e permanente
 
-1. Suba este projeto para um repositório no GitHub:
-   ```bash
-   git init && git add -A && git commit -m "Masmorras & Dragões"
-   git remote add origin https://github.com/<você>/<repo>.git && git push -u origin main
-   ```
-2. No painel do Render: **New → Blueprint** → conecte o repositório.
-   O `render.yaml` cria os dois recursos de uma vez:
-   - `masmorras-e-dragoes` — serviço web (site + API + WebSocket, mesma URL)
-   - `masmorras-db` — Postgres (o `DATABASE_URL` é ligado automaticamente)
-3. Aplique e aguarde o build. O jogo fica em `https://masmorras-e-dragoes.onrender.com`.
+1. **Banco (Supabase)**
+   - Crie conta em https://supabase.com → **New project** → anote a senha do banco.
+   - Em **Project Settings → Database → Connection string**, copie a URI:
+     `postgresql://postgres.<ref>:<senha>@aws-0-<regiao>.pooler.supabase.com:6543/postgres`
+     (use a opção **Session pooler / port 6543** — funciona melhor com o plano free).
+2. **Site (Render)**
+   - Suba o projeto para o GitHub (`git remote add origin … && git push -u origin main`).
+   - No Render: **New → Blueprint** → conecte o repositório.
+   - Durante o Apply, ele pede `DATABASE_URL` → cole a URI do Supabase → Apply.
+3. O jogo fica em `https://masmorras-e-dragoes.onrender.com`. O schema do banco
+   é criado sozinho no primeiro boot — não precisa rodar migração no Supabase.
 
 **Atenção (plano free):**
-- O **Postgres free do Render expira em 30 dias** — depois é preciso recriar
-  (perde os dados) ou fazer upgrade para o plano pago (~US$7/mês).
-- O **web free hiberna** após ~15 min sem acesso; a primeira visita depois
-  disso demora ~50 s para acordar. Combinado com os amigos, é só pedir que
-  esperem a primeira carga.
-- Para banco gratuito permanente, troque por **Neon** ou **Supabase** e
-  defina `DATABASE_URL` manualmente no serviço web.
+- O **web free do Render hiberna** após ~15 min; primeira visita demora ~50 s.
+- O **Supabase free pausa** após ~7 dias sem uso — os dados NÃO são apagados;
+  basta clicar em "Restore/Resume" no painel do Supabase que ele volta.

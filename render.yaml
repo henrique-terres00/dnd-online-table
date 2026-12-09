@@ -1,5 +1,6 @@
-# Blueprint do Render: sobe o serviço web e o Postgres juntos.
-# Render > New > Blueprint > apontar este repositório.
+# Blueprint do Render: serviço web (site + API + WebSocket).
+# O banco fica no Supabase — cole a connection string em DATABASE_URL
+# quando o Render pedir durante o Apply do blueprint.
 services:
   - type: web
     name: masmorras-e-dragoes
@@ -14,10 +15,4 @@ services:
       - key: DATABASE_SSL
         value: "true"
       - key: DATABASE_URL
-        fromDatabase:
-          name: masmorras-db
-          property: connectionString
-
-databases:
-  - name: masmorras-db
-    plan: free
+        sync: false
