@@ -4,3 +4,4 @@ server/data
 .env
 
 server/data/pglite-corrompid*/
+server.log
