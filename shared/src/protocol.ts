@@ -103,6 +103,7 @@ export interface ClientMessages {
   gmPaint: { cells: { x: number; y: number; t: Tile }[] };
   gmFog: { cells?: number[]; all?: boolean; room?: { x: number; y: number }; value: boolean };
   gmSceneSettings: { dynamicVision?: boolean; ambient?: number };
+  gmSetStart: { x: number; y: number };
   gmTokenAdd: { kind: 'monster' | 'npc'; monsterId: string; x: number; y: number; hidden?: boolean; name?: string; count?: number };
   gmTokenUpdate: { id: string; patch: Partial<Pick<Token, 'name' | 'hp' | 'maxHp' | 'ac' | 'hidden' | 'dead' | 'conditions' | 'size'>> };
   gmTokenRemove: { id: string };

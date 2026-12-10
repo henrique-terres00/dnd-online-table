@@ -6,8 +6,8 @@ import { roomDisposed } from './rooms';
 import {
   applyAdvantage, critDamage, isValidDice, rollDice,
   ABILITY_NAMES, SKILLS, MONSTER_BY_ID, RACES, CLASSES, TILE_INFO, PROPS, PROPS as PROPS_MAP,
-  abilityMod, attacksOf, computeMaxHp, critDamage as _cd, featuresOf, fmtMod, hpStatus,
-  initiativeBonus, isLucky, levelForXp, mod, profBonus, saveBonus, sanitizeSheet, skillBonus, spellSlotsFor, SPELLS,
+  abilityMod, attacksOf, cantripDice, computeMaxHp, critDamage as _cd, featuresOf, fmtMod, hpStatus,
+  initiativeBonus, isLucky, levelForXp, mod, profBonus, saveBonus, sanitizeSheet, skillBonus, spellSlotsFor, SPELLS, CANTRIPS,
   canStand, computeFov, dist, findPath, floodRegion, freeSpotNear, generateScene, idx, inBounds,
   isTile, litMask, partyVision, setChar, tileAt,
   type Ability, type Adv, type CharacterSheet, type CheckRequest, type InitiativeState, type LogEntry,
@@ -511,6 +511,19 @@ export class MesaRoom extends Room {
       if (changed) { this.sceneVersion++; this.persistScene(this.scene); this.touch(); }
     });
 
+    this.onMessage('gmSetStart', (client: Client, msg: { x?: number; y?: number }) => {
+      const uid = this.uid(client);
+      if (!this.gmOnly(uid, client)) return;
+      const x = Math.round(Number(msg?.x)), y = Math.round(Number(msg?.y));
+      if (!inBounds(this.scene, x, y)) return;
+      const t = tileAt(this.scene, x, y);
+      if (!TILE_INFO[t]?.move) { client.send('toast', { text: 'A entrada precisa ser num tile caminhável.', tone: 'erro' }); return; }
+      this.scene.start = { x, y };
+      this.sceneVersion++;
+      void this.persistScene(this.scene);
+      this.touch();
+    });
+
     this.onMessage('gmFog', (client: Client, msg: { cells?: number[]; all?: boolean; room?: { x: number; y: number }; value?: boolean }) => {
       const uid = this.uid(client);
       if (!this.gmOnly(uid, client)) return;
@@ -857,24 +870,27 @@ export class MesaRoom extends Room {
       }
       case 'magia': {
         const name = String(r.spell);
-        if (!CLASSES[c.cls].spells?.includes(name)) return;
-        const sp = SPELLS[name];
+        if (!c.spells.includes(name) && !c.cantrips.includes(name)) return;
+        const sp = SPELLS[name] ?? CANTRIPS[name];
         const sc = CLASSES[c.cls].spellcasting;
         if (!sp || !sc) return;
-        const slots = spellSlotsFor(c.cls, c.level);
-        const si = sp.level - 1;
-        if (si < 0 || si >= slots.length) return;
-        if ((c.slotsUsed[si] ?? 0) >= slots[si]) {
-          client.send('toast', { text: `Sem espaços de magia de nível ${sp.level}.`, tone: 'erro' });
-          return;
+        if (sp.level > 0) {
+          const slots = spellSlotsFor(c.cls, c.level);
+          const si = sp.level - 1;
+          if (si < 0 || si >= slots.length) return;
+          if ((c.slotsUsed[si] ?? 0) >= slots[si]) {
+            client.send('toast', { text: `Sem espaços de magia de nível ${sp.level}.`, tone: 'erro' });
+            return;
+          }
+          const su = [...c.slotsUsed];
+          su[si] = (su[si] ?? 0) + 1;
+          c.slotsUsed = su;
         }
-        const su = [...c.slotsUsed];
-        su[si] = (su[si] ?? 0) + 1;
-        c.slotsUsed = su;
         this.sysLog(`${c.name} conjura ${sp.name}!`, true);
         const target = msg?.targetTokenId ? this.scene.tokens.find((tk) => tk.id === msg.targetTokenId) : undefined;
         if (sp.damage) {
-          const ev = this.performRoll({ userId: uid, label: `Magia: ${sp.name} (${sp.damageType})`, expr: sp.damage, kind: 'magia', secret, targetName: target?.name });
+          const expr = sp.level === 0 ? cantripDice(sp.damage, c.level) : sp.damage;
+          const ev = this.performRoll({ userId: uid, label: `Magia: ${sp.name} (${sp.damageType})`, expr, kind: 'magia', secret, targetName: target?.name });
           if (ev && target && this.st.settings.autoDamage) this.applyTokenDamage(target, ev.result.total, sp.damageType ?? '', c);
         }
         if (sp.heal) {

@@ -3,7 +3,7 @@ import {
   mod, profBonus, spellSlotsFor,
   type Ability, type BackgroundId, type ClassId, type RaceId, type SkillId, type WeaponDef,
 } from './rules';
-import { ARMOR_BY_ID } from './equipment';
+import { ARMOR_BY_ID, CANTRIPS, SPELLS } from './equipment';
 
 export const HAIR_STYLES = ['curto', 'longo', 'rabo', 'tranças', 'moicano', 'careca'] as const;
 export type HairStyle = (typeof HAIR_STYLES)[number];
@@ -50,6 +50,8 @@ export interface CharacterSheet {
   slotsUsed: number[];
   conditions: string[];
   customAttacks: CustomAttack[];
+  spells: string[];
+  cantrips: string[];
   appearance: Appearance;
   backstory: string;
   notes: string;
@@ -112,7 +114,7 @@ export function computeMaxHp(c: Pick<CharacterSheet, 'cls' | 'race' | 'level'> &
 
 export interface AttackOption { id: string; name: string; toHit: number; damage: string; damageType: string; range: number; spell: boolean }
 
-function cantripDice(dice: string, level: number): string {
+export function cantripDice(dice: string, level: number): string {
   const n = level >= 17 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1;
   return dice.replace(/^1d/, `${n}d`);
 }
@@ -219,6 +221,16 @@ export function sanitizeSheet(input: unknown, ids: { id: string; ownerId: string
     })(),
     slotsUsed: Array.isArray(o.slotsUsed) ? o.slotsUsed.slice(0, 9).map((v) => int(v, 0, 9, 0)) : [],
     conditions: Array.isArray(o.conditions) ? [...new Set(o.conditions.filter((v): v is string => typeof v === 'string').map((v) => v.slice(0, 30)))].slice(0, 12) : [],
+    spells: (() => {
+      const known = CLASSES[cls].spells ?? [];
+      if (!Array.isArray(o.spells)) return known;
+      return [...new Set(o.spells.filter((s): s is string => typeof s === 'string' && known.includes(s) && s in SPELLS))].slice(0, 20);
+    })(),
+    cantrips: (() => {
+      const max = CLASSES[cls].cantrips ?? 0;
+      if (!Array.isArray(o.cantrips) || max <= 0) return [];
+      return [...new Set(o.cantrips.filter((s): s is string => typeof s === 'string' && s in CANTRIPS))].slice(0, max);
+    })(),
     customAttacks: Array.isArray(o.customAttacks)
       ? o.customAttacks.slice(0, 10).filter(isObj).map((a, i) => ({
         id: shortId(a.id, `ca${i}`), name: str(a.name, 40, 'Ataque'), ability: oneOf(a.ability, ABILITIES, 'for'),
@@ -256,7 +268,7 @@ export function newCharacterDefaults(cls: ClassId, race: RaceId): Omit<Character
     name: '', race, cls, background: 'heroi' as BackgroundId, alignment: 'Neutro e Bom', level: 1, xp: 0, base,
     asi: emptyAbilities(0), skills: [] as SkillId[], expertise: [] as SkillId[], hp: 10, maxHp: 10, tempHp: 0, hitDiceUsed: 0,
     deathSaves: { s: 0, f: 0 }, acBonus: 0, armor: '', shield: false, inventory: [] as InventoryItem[], gold: 15, featureUses: {}, slotsUsed: [], conditions: [],
-    customAttacks: [] as CustomAttack[],
+    customAttacks: [] as CustomAttack[], spells: CLASSES[cls].spells ?? [], cantrips: [] as string[],
     appearance: { skin: RACES[race].skinTones[0], hair: '#3b2a1a', eyes: '#3a6ea5', hairStyle: 'curto' as HairStyle, beard: false, mark: 'nenhuma' as Mark },
     backstory: '', notes: '',
   };

@@ -106,6 +106,7 @@ export default function Table({ user, campaignId, roomId, isGm, campaignName, go
         else if (t === 'prop-place') net.send('gmPropAdd', { kind: r.paintProp as never, ...cells[0] });
         else if (t === 'prop-remove') net.send('gmPropRemove', cells[0]);
         else if (t === 'token-place') net.send('gmTokenAdd', { kind: 'monster', monsterId: r.paintMonster, x: cells[0].x, y: cells[0].y });
+        else if (t === 'start') net.send('gmSetStart', cells[0]);
       },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps

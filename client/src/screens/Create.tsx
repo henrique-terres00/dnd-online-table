@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ABILITIES, ABILITY_NAMES, ABILITY_SHORT, ALIGNMENTS, BACKGROUNDS, BACKGROUND_IDS, CLASSES, CLASS_IDS,
-  HAIR_STYLES, MARKS, RACES, RACE_IDS, SKILLS, STANDARD_ARRAY, STARTING_GEAR, attacksOf, armorClass, computeMaxHp,
-  emptyAbilities, mod, newCharacterDefaults, prof, rollDice, score, skillBonus,
+  ARMORS, CANTRIPS, CANTRIP_NAMES, HAIR_STYLES, MARKS, RACES, RACE_IDS, SKILLS, SPELLS, STANDARD_ARRAY, STARTING_GEAR,
+  WEAPONS_CATALOG, attacksOf, armorClass, computeMaxHp,
+  emptyAbilities, mod, newCharacterDefaults, prof, rollDice, score, skillBonus, spellSlotsFor,
   type Ability, type CharacterSheet, type ClassId, type RaceId, type SkillId,
 } from '@dnd/shared';
 import { api } from '../api';
@@ -18,7 +19,6 @@ const HAIR_COLORS = ['#1a1410', '#3b2a1a', '#6a4a2a', '#8a5a2a', '#a8382a', '#c8
 
 export default function Create({ editId, go }: { editId?: string; go: (s: Screen) => void }) {
   const { t, n } = useT();
-  const STEPS = [t('Conceito', 'Concept'), t('Atributos', 'Abilities'), t('Perícias', 'Skills'), t('Aparência', 'Appearance'), t('Revisão', 'Review')];
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<CharacterSheet>(() => ({ id: '', ownerId: '', ...newCharacterDefaults('guerreiro', 'humano') }));
   const [err, setErr] = useState('');
@@ -40,6 +40,17 @@ export default function Create({ editId, go }: { editId?: string; go: (s: Screen
 
   const race = RACES[draft.race];
   const cls = CLASSES[draft.cls];
+  const STEP_IDS = useMemo(() => {
+    const s = ['conceito', 'atributos', 'pericias'];
+    if (cls.spellcasting) s.push('magias');
+    s.push('equip', 'aparencia', 'revisao');
+    return s;
+  }, [cls]);
+  const STEPS = useMemo(() => STEP_IDS.map((id) => ({
+    conceito: t('Conceito', 'Concept'), atributos: t('Atributos', 'Abilities'), pericias: t('Perícias', 'Skills'),
+    magias: t('Magias', 'Spells'), equip: t('Equipamento', 'Equipment'), aparencia: t('Aparência', 'Appearance'), revisao: t('Revisão', 'Review'),
+  }[id] ?? id)), [STEP_IDS, t]);
+  const curStep = STEP_IDS[Math.min(step, STEP_IDS.length - 1)];
   const finalScore = (a: Ability) => score(draft, a);
   const skillsAuto = useMemo(() => new Set<SkillId>([...BACKGROUNDS[draft.background].skills, ...(race.skills ?? [])]), [draft.background, race]);
 
@@ -117,9 +128,10 @@ export default function Create({ editId, go }: { editId?: string; go: (s: Screen
   };
 
   const canNext = () => {
-    if (step === 0) return draft.name.trim().length >= 2;
-    if (step === 1) return !pool || allAssigned();
-    if (step === 2) return draft.skills.filter((s) => cls.skillChoices.includes(s)).length === cls.skillCount;
+    if (curStep === 'conceito') return draft.name.trim().length >= 2;
+    if (curStep === 'atributos') return !pool || allAssigned();
+    if (curStep === 'pericias') return draft.skills.filter((s) => cls.skillChoices.includes(s)).length === cls.skillCount;
+    if (curStep === 'magias') return draft.cantrips.length === (cls.cantrips ?? 0) && draft.spells.length > 0;
     return true;
   };
 
@@ -145,7 +157,7 @@ export default function Create({ editId, go }: { editId?: string; go: (s: Screen
         <header className="create-head">
           <button className="btn ghost sm" onClick={() => go({ name: 'home' })}>← {t('Voltar', 'Back')}</button>
           <h2>{editId ? t('Editar Herói', 'Edit Hero') : t('Forjar um Herói', 'Forge a Hero')}</h2>
-          <div className="steps">{STEPS.map((s, i) => <span key={s} className={`step${i === step ? ' on' : i < step ? ' done' : ''}`}>{s}</span>)}</div>
+          <div className="steps">{STEPS.map((s, i) => <span key={i} className={`step${i === step ? ' on' : i < step ? ' done' : ''}`}>{s}</span>)}</div>
         </header>
 
         <div className="create-body">
@@ -167,7 +179,7 @@ export default function Create({ editId, go }: { editId?: string; go: (s: Screen
           </aside>
 
           <main className="create-main">
-            {step === 0 && (
+            {curStep === 'conceito' && (
               <div className="step-pane">
                 <div className="field-row">
                   <label>{t('Nome do herói', 'Hero name')}</label>
@@ -197,7 +209,7 @@ export default function Create({ editId, go }: { editId?: string; go: (s: Screen
                   {CLASS_IDS.map((id) => {
                     const c = CLASSES[id];
                     return (
-                      <button key={id} className={`pick-card${draft.cls === id ? ' on' : ''}`} onClick={() => setDraft((d) => ({ ...d, cls: id, skills: d.skills.filter((s) => c.skillChoices.includes(s) || BACKGROUNDS[d.background].skills.includes(s) || RACES[d.race].skills?.includes(s)) }))}>
+                      <button key={id} className={`pick-card${draft.cls === id ? ' on' : ''}`} onClick={() => setDraft((d) => ({ ...d, cls: id, skills: d.skills.filter((s) => c.skillChoices.includes(s) || BACKGROUNDS[d.background].skills.includes(s) || RACES[d.race].skills?.includes(s)), spells: c.spells ?? [], cantrips: [] }))}>
                         <b style={{ color: c.color }}>{n(c.name)}</b>
                         <span className="pc-bonus">d{c.hitDie} {t('de vida', 'hit die')}{c.spellcasting ? ` · ${t('conjurador', 'spellcaster')} (${n(ABILITY_SHORT[c.spellcasting])})` : ''}</span>
                         <span className="pc-desc">{n(c.desc)}</span>
@@ -228,7 +240,7 @@ export default function Create({ editId, go }: { editId?: string; go: (s: Screen
               </div>
             )}
 
-            {step === 1 && (
+            {curStep === 'atributos' && (
               <div className="step-pane">
                 <div className="row gap">
                   <button className="btn gold" onClick={rollPool}>{t('🎲 Rolar 4d6 (descarta o menor)', '🎲 Roll 4d6 (drop lowest)')}</button>
@@ -263,7 +275,7 @@ export default function Create({ editId, go }: { editId?: string; go: (s: Screen
               </div>
             )}
 
-            {step === 2 && (
+            {curStep === 'pericias' && (
               <div className="step-pane">
                 <p className="muted">{t('Escolha', 'Choose')} <b>{cls.skillCount}</b> {t('perícias de classe. Perícias do antecedente e da raça entram automaticamente.', 'class skills. Background and race skills are added automatically.')}</p>
                 <div className="skill-grid">
@@ -292,7 +304,85 @@ export default function Create({ editId, go }: { editId?: string; go: (s: Screen
               </div>
             )}
 
-            {step === 3 && (
+            {curStep === 'magias' && (
+              <div className="step-pane">
+                {(cls.cantrips ?? 0) > 0 && (
+                  <>
+                    <h3>{t('Truques', 'Cantrips')} <span className="muted small">({draft.cantrips.length}/{cls.cantrips})</span></h3>
+                    <p className="muted small">{t('Truques são magias simples conjuradas à vontade, sem gastar espaços.', 'Cantrips are simple spells cast at will, no slots spent.')}</p>
+                    <div className="card-grid cols2">
+                      {CANTRIP_NAMES.map((cn) => {
+                        const ct = CANTRIPS[cn];
+                        const has = draft.cantrips.includes(cn);
+                        return (
+                          <button key={cn} className={`pick-card slim${has ? ' on' : ''}`}
+                            onClick={() => set('cantrips', has ? draft.cantrips.filter((x) => x !== cn) : [...draft.cantrips, cn].slice(0, cls.cantrips ?? 0))}>
+                            <b>{n(cn)}</b>
+                            <span className="pc-desc">{n(ct.desc)}{ct.damage ? ` — ${ct.damage} ${n(ct.damageType ?? '')}` : ''}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+                <h3>{t('Magias conhecidas', 'Known spells')} <span className="muted small">({draft.spells.length})</span></h3>
+                <p className="muted small">{t('Conjurar gasta um espaço de magia do nível da magia. Você pode mudar depois na ficha.', 'Casting spends a slot of the spell level. You can change this later on the sheet.')}</p>
+                <div className="card-grid cols2">
+                  {(cls.spells ?? []).map((sn) => {
+                    const def = SPELLS[sn];
+                    const has = draft.spells.includes(sn);
+                    if (!def) return null;
+                    const si = def.level - 1;
+                    const avail = (spellSlotsFor(draft.cls, draft.level)[si] ?? 0) > 0;
+                    return (
+                      <button key={sn} className={`pick-card slim${has ? ' on' : ''}${!avail ? ' dim' : ''}`}
+                        title={avail ? '' : t('Sem espaço neste nível ainda', 'No slot at this level yet')}
+                        onClick={() => set('spells', has ? draft.spells.filter((x) => x !== sn) : [...draft.spells, sn])}>
+                        <b>{n(def.name)}</b>
+                        <span className="pc-bonus">{t('Nv', 'Lv')} {def.level}{!avail ? ` · ${t('bloqueada', 'locked')}` : ''}</span>
+                        <span className="pc-desc">{n(def.desc)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {draft.spells.length === 0 && <p className="form-err">{t('Escolha ao menos uma magia.', 'Pick at least one spell.')}</p>}
+              </div>
+            )}
+
+            {curStep === 'equip' && (
+              <div className="step-pane">
+                <h3>{t('Armadura', 'Armor')} <span className="muted small">CA {armorClass(draft)}</span></h3>
+                <div className="edit-row">
+                  <select value={draft.armor} onChange={(e) => set('armor', e.target.value)}>
+                    <option value="">{n(cls.armor.name)} ({t('padrão', 'default')})</option>
+                    {ARMORS.map((a) => <option key={a.id} value={a.id}>{n(a.name)} ({a.base}{a.dexCap === null ? `+${t('DES', 'DEX')}` : a.dexCap > 0 ? `+DES máx ${a.dexCap}` : ''})</option>)}
+                  </select>
+                  <label className="check"><input type="checkbox" checked={draft.shield} onChange={(e) => set('shield', e.target.checked)} /> {t('Escudo', 'Shield')} (+2)</label>
+                </div>
+                <h3>{t('Armas', 'Weapons')}</h3>
+                <p className="muted small">{t('Sua classe já concede as armas básicas — equipe extras aqui (até 10).', 'Your class already grants basic weapons — equip extras here (up to 10).')}</p>
+                {draft.customAttacks.map((a, i) => (
+                  <div key={a.id} className="inv-row">
+                    <span>{n(a.name)} — {a.dice} {n(a.damageType)}{a.range > 1 ? ` · ${a.range * 1.5}m` : ''}</span>
+                    <button className="mini" onClick={() => set('customAttacks', draft.customAttacks.filter((_, j) => j !== i))}>✕</button>
+                  </div>
+                ))}
+                <select className="equip-add" value="" onChange={(e) => {
+                  const w = WEAPONS_CATALOG.find((x) => x.id === e.target.value);
+                  if (!w) return;
+                  set('customAttacks', [...draft.customAttacks, { id: `ca${Date.now()}`, name: w.name, ability: w.ability, dice: w.dice, bonus: 0, range: w.range, damageType: w.damageType }].slice(0, 10));
+                }}>
+                  <option value="">{t('+ Equipar arma…', '+ Equip weapon…')}</option>
+                  {WEAPONS_CATALOG.filter((w) => !draft.customAttacks.some((a) => a.name === w.name)).map((w) => (
+                    <option key={w.id} value={w.id}>{n(w.name)} — {w.dice} {n(w.damageType)}</option>
+                  ))}
+                </select>
+                <h3>{t('Pacote inicial', 'Starting pack')}</h3>
+                <ul className="gear-list sm">{STARTING_GEAR[draft.cls].map((g) => <li key={g}>{n(g)}</li>)}</ul>
+              </div>
+            )}
+
+            {curStep === 'aparencia' && (
               <div className="step-pane">
                 <h3>{t('Pele', 'Skin')}{draft.race === 'draconato' ? t(' (escamas)', ' (scales)') : ''}</h3>
                 <div className="swatches">{race.skinTones.map((c) => <button key={c} className={`swatch${draft.appearance.skin === c ? ' on' : ''}`} style={{ background: c }} onClick={() => set('appearance', { ...draft.appearance, skin: c })} />)}</div>
@@ -310,10 +400,16 @@ export default function Create({ editId, go }: { editId?: string; go: (s: Screen
               </div>
             )}
 
-            {step === 4 && (
+            {curStep === 'revisao' && (
               <div className="step-pane">
                 <h3>{t('Equipamento inicial', 'Starting equipment')}</h3>
                 <ul className="gear-list">{STARTING_GEAR[draft.cls].map((g) => <li key={g}>{n(g)}</li>)}</ul>
+                {cls.spellcasting && (
+                  <>
+                    <h3>{t('Truques e magias', 'Cantrips and spells')}</h3>
+                    <ul className="gear-list">{[...draft.cantrips.map((c) => `${n(c)} (${t('truque', 'cantrip')})`), ...draft.spells.map((s) => n(s))].map((x) => <li key={x}>{x}</li>)}</ul>
+                  </>
+                )}
                 <h3>{t('Ataques', 'Attacks')}</h3>
                 <ul className="gear-list">{attacksOf(draft).map((a) => <li key={a.id}>{n(a.name)}: {fmt(a.toHit)} {t('para atingir', 'to hit')}, {a.damage} {n(a.damageType)}{a.range > 1 ? ` (${a.range * 1.5} m)` : ''}</li>)}</ul>
                 <h3>{t('Características de classe', 'Class features')}</h3>

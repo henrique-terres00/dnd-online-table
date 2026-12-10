@@ -71,3 +71,23 @@ export const SPELLS: Record<string, SpellDef> = {
   'Invisibilidade': { name: 'Invisibilidade', level: 2, desc: 'Alvo fica invisível até atacar ou conjurar.' },
 };
 export const spellOf = (name: string): SpellDef | null => SPELLS[name] ?? null;
+
+// Truques (cantrips): magias de nível 0 — conjuráveis à vontade, sem gastar espaço.
+export const CANTRIPS: Record<string, SpellDef> = {
+  'Raio de Fogo': { name: 'Raio de Fogo', level: 0, desc: 'Labareda arremessada: 1d10 de dano de fogo.', damage: '1d10', damageType: 'fogo' },
+  'Chama Sagrada': { name: 'Chama Sagrada', level: 0, desc: 'Chama radiante desce sobre o alvo: 1d8 (DES reduz).', damage: '1d8', damageType: 'radiante', save: 'des' },
+  'Zombaria Viciosa': { name: 'Zombaria Viciosa', level: 0, desc: 'Insulto mágico: 1d4 psíquico e desvantagem no próximo ataque (SAB resiste).', damage: '1d4', damageType: 'psíquico', save: 'sab' },
+  'Raio Congelante': { name: 'Raio Congelante', level: 0, desc: 'Feixe gelado: 1d8 de dano gélido e deslocamento reduzido.', damage: '1d8', damageType: 'gélido' },
+  'Toque Chocante': { name: 'Toque Chocante', level: 0, desc: 'Descarga elétrica ao tocar: 1d8 de dano trovejante.', damage: '1d8', damageType: 'trovejante' },
+  'Chicote de Espinhos': { name: 'Chicote de Espinhos', level: 0, desc: 'Vinhas espinhosas puxam o alvo: 1d6 perfurante.', damage: '1d6', damageType: 'perfurante' },
+  'Luz': { name: 'Luz', level: 0, desc: 'Um objeto emite luz brilhante por 1 hora.' },
+  'Mão Mágica': { name: 'Mão Mágica', level: 0, desc: 'Mão espectral flutuante manipula objetos à distância.' },
+  'Prestidigitação (truque)': { name: 'Prestidigitação (truque)', level: 0, desc: 'Pequenos truques: acender velas, sabores, sons e marcas.' },
+  'Orientação': { name: 'Orientação', level: 0, desc: 'O alvo soma +1d4 em um teste de habilidade.' },
+  'Taumaturgia': { name: 'Taumaturgia', level: 0, desc: 'Maravilhas menores: voz troante, chamas tremulando, tremores.' },
+  'Reparar': { name: 'Reparar', level: 0, desc: 'Conserta um rasgo ou quebra pequena num objeto.' },
+  'Druidismo': { name: 'Druidismo', level: 0, desc: 'Efeitos naturais: prever o tempo, flores que desabrocham.' },
+  'Ilusão Menor': { name: 'Ilusão Menor', level: 0, desc: 'Cria um som ou imagem estática pequena por 1 minuto.' },
+  'Amizade': { name: 'Amizade', level: 0, desc: 'Vantagem em Carisma contra uma criatura por 1 minuto.' },
+};
+export const CANTRIP_NAMES = Object.keys(CANTRIPS);

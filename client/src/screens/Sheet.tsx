@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  ABILITIES, ABILITY_NAMES, ABILITY_SHORT, ALIGNMENTS, ARMORS, BACKGROUNDS, CLASSES, RACES, SKILLS,
+  ABILITIES, ABILITY_NAMES, ABILITY_SHORT, ALIGNMENTS, ARMORS, BACKGROUNDS, CANTRIPS, CANTRIP_NAMES, CLASSES, RACES, SKILLS,
   SPELLS, STARTING_GEAR, WEAPONS_CATALOG,
   abilityMod, armorClass, attacksOf, featuresOf, fmtMod, hpStatus, initiativeBonus, levelForXp,
   passivePerception, prof, saveBonus, skillBonus, slotsOf, speedOf, spellAttack, spellDC, XP_TABLE,
@@ -24,6 +24,7 @@ export default function Sheet(props: {
   const [tab, setTab] = useState<'ficha' | 'ataques' | 'mochila' | 'notas'>('ficha');
   const [editing, setEditing] = useState(false);
   const [newCond, setNewCond] = useState('');
+  const [pickSpells, setPickSpells] = useState(false);
   const cls = CLASSES[c.cls];
   const race = RACES[c.race];
   const profs = featuresOf(c);
@@ -211,8 +212,57 @@ export default function Sheet(props: {
           )}
           {cls.spells && cls.spellcasting && (
             <>
-              <h4>{t('Magias', 'Spells')} <span className="muted xs">CD {spellDC(c)} · {fmtMod(spellAttack(c) ?? 0)} {t('acerto', 'to hit')}</span></h4>
-              {cls.spells.map((sp) => {
+              <h4>{t('Truques', 'Cantrips')} <span className="muted xs">{t('à vontade, sem espaço', 'at will, no slot')}</span></h4>
+              {c.cantrips.map((cn) => {
+                const def = CANTRIPS[cn];
+                if (!def) return null;
+                return (
+                  <div key={cn} className="spell-row" title={n(def.desc)}>
+                    <div className="spell-info">
+                      <b>{n(def.name)}</b>
+                      <em className="muted xs">{t('Truque', 'Cantrip')}</em>
+                      <span className="muted small">
+                        {def.damage ? `${def.damage} ${n(def.damageType ?? '')}${def.save ? ` (${n(ABILITY_SHORT[def.save])})` : ''}` : n(def.desc)}
+                      </span>
+                    </div>
+                    <button className="btn sm" disabled={!props.editable}
+                      onClick={() => props.onRoll({ characterId: c.id, roll: { kind: 'magia', spell: cn }, adv: props.adv })}>
+                      {t('Conjurar', 'Cast')}
+                    </button>
+                  </div>
+                );
+              })}
+              {c.cantrips.length === 0 && <p className="muted small">{t('Nenhum truque escolhido.', 'No cantrips chosen.')}</p>}
+              <h4>{t('Magias', 'Spells')} <span className="muted xs">CD {spellDC(c)} · {fmtMod(spellAttack(c) ?? 0)} {t('acerto', 'to hit')}</span>
+                {props.editable && <button className={`mini${pickSpells ? ' gold' : ''}`} onClick={() => setPickSpells(!pickSpells)}>{pickSpells ? t('✓ Pronto', '✓ Done') : t('⚙ Preparar', '⚙ Prepare')}</button>}
+              </h4>
+              {pickSpells && props.editable && (
+                <div className="spell-pick">
+                  {(cls.cantrips ?? 0) > 0 && (
+                    <>
+                      <em className="muted xs">{t('Truques', 'Cantrips')} ({c.cantrips.length}/{cls.cantrips})</em>
+                      <div className="chip-row">
+                        {CANTRIP_NAMES.map((cn) => (
+                          <button key={cn} className={`chip wide${c.cantrips.includes(cn) ? ' sel' : ''}`} title={n(CANTRIPS[cn].desc)}
+                            onClick={() => upd({ cantrips: c.cantrips.includes(cn) ? c.cantrips.filter((x) => x !== cn) : [...c.cantrips, cn].slice(0, cls.cantrips ?? 0) })}>
+                            {n(cn)}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                  <em className="muted xs">{t('Magias conhecidas', 'Known spells')} ({c.spells.length})</em>
+                  <div className="chip-row">
+                    {(cls.spells ?? []).map((sn) => (
+                      <button key={sn} className={`chip wide${c.spells.includes(sn) ? ' sel' : ''}`} title={n(SPELLS[sn]?.desc)}
+                        onClick={() => upd({ spells: c.spells.includes(sn) ? c.spells.filter((x) => x !== sn) : [...c.spells, sn] })}>
+                        {n(sn)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {c.spells.map((sp) => {
                 const def = SPELLS[sp];
                 if (!def) return <div key={sp} className="spell-row"><b>{n(sp)}</b></div>;
                 const si = def.level - 1;
@@ -233,6 +283,7 @@ export default function Sheet(props: {
                   </div>
                 );
               })}
+              {c.spells.length === 0 && <p className="muted small">{t('Nenhuma magia conhecida — use ⚙ Preparar.', 'No known spells — use ⚙ Prepare.')}</p>}
             </>
           )}
         </div>

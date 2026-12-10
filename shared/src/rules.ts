@@ -137,6 +137,7 @@ export interface ClassDef {
   features: ClassFeature[];
   spellcasting?: Ability;
   spells?: string[];
+  cantrips?: number;
   color: string;
   emblem: 'espada' | 'estrela' | 'adaga' | 'sol' | 'machado' | 'arco' | 'escudo' | 'lira';
   suggested: Record<Ability, number>;
@@ -176,6 +177,7 @@ export const CLASSES: Record<ClassId, ClassDef> = {
     ],
     spellcasting: 'int',
     spells: ['Mísseis Mágicos', 'Escudo Arcano', 'Sono', 'Mãos Flamejantes', 'Passo Nebuloso', 'Bola de Fogo'],
+    cantrips: 3,
     color: '#5b4bb8', emblem: 'estrela',
     suggested: { for: 8, des: 14, con: 13, int: 15, sab: 12, car: 10 },
   },
@@ -212,6 +214,7 @@ export const CLASSES: Record<ClassId, ClassDef> = {
     ],
     spellcasting: 'sab',
     spells: ['Curar Ferimentos', 'Palavra Curativa', 'Bênção', 'Escudo da Fé', 'Arma Espiritual', 'Espíritos Guardiões'],
+    cantrips: 3,
     color: '#c9a640', emblem: 'sol',
     suggested: { for: 13, des: 10, con: 14, int: 8, sab: 15, car: 12 },
   },
@@ -286,6 +289,7 @@ export const CLASSES: Record<ClassId, ClassDef> = {
     ],
     spellcasting: 'car',
     spells: ['Palavra Curativa', 'Riso Histérico', 'Onda Trovejante', 'Enfeitiçar Pessoa', 'Invisibilidade'],
+    cantrips: 2,
     color: '#a14a8a', emblem: 'lira',
     suggested: { for: 8, des: 14, con: 13, int: 10, sab: 12, car: 15 },
   },

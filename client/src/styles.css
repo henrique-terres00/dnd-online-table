@@ -72,6 +72,9 @@ input:disabled, textarea:disabled, select:disabled { opacity: 0.55; }
 }
 .mini:hover { border-color: var(--gold); }
 .mini.danger { border-color: var(--blood); color: #f0a0a0; }
+.mini.gold { border-color: var(--gold); color: var(--gold2); }
+.spell-pick { background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin: 6px 0; display: flex; flex-direction: column; gap: 5px; }
+.pick-card.dim { opacity: .45; }
 
 .screen { height: 100%; overflow: auto; }
 
@@ -439,6 +442,12 @@ input:disabled, textarea:disabled, select:disabled { opacity: 0.55; }
 .prop { background: var(--bg2); border: 1px solid var(--line); border-radius: 6px; padding: 4px; cursor: pointer; }
 .prop img { width: 100%; image-rendering: auto; }
 .prop.on { border-color: var(--gold); }
+.tile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.tile-swatch { display: flex; align-items: center; gap: 6px; background: var(--bg2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 6px; cursor: pointer; color: var(--fg); font-size: 11px; text-align: left; }
+.tile-swatch .sw { width: 18px; height: 18px; border-radius: 4px; flex: none; border: 1px solid rgba(255,255,255,.15); }
+.tile-swatch em { font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-swatch:hover { border-color: var(--gold2); }
+.tile-swatch.on { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 0 10px rgba(232,192,90,.25); background: rgba(232,192,90,.08); }
 .scene-list { display: flex; flex-direction: column; gap: 5px; }
 .scene-row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; background: var(--bg2); border: 1px solid var(--line); border-radius: 7px; font-size: 13px; }
 .scene-row span { flex: 1; cursor: pointer; }

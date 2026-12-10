@@ -5,7 +5,7 @@ import {
 import { monsterImage, propImage, svgImage, portraitSvg } from './art';
 
 export type GmTool =
-  | 'select' | 'fog+' | 'fog-' | 'fog-room+' | 'fog-room-' | 'paint' | 'prop-place' | 'prop-remove' | 'token-place' | 'erase-token';
+  | 'select' | 'fog+' | 'fog-' | 'fog-room+' | 'fog-room-' | 'paint' | 'prop-place' | 'prop-remove' | 'token-place' | 'erase-token' | 'start';
 
 export interface RenderHooks {
   onTileClick?(x: number, y: number, button: number): void;
@@ -333,11 +333,11 @@ export class MapRenderer {
       const s = this.scene;
       if (!s) return;
       const tok = this.tokenAt(tx, ty);
-      const gmPaint = this.isGm && ['fog+', 'fog-', 'fog-room+', 'fog-room-', 'paint', 'prop-place', 'prop-remove', 'token-place'].includes(this.tool);
+      const gmPaint = this.isGm && ['fog+', 'fog-', 'fog-room+', 'fog-room-', 'paint', 'prop-place', 'prop-remove', 'token-place', 'start'].includes(this.tool);
       if (e.button === 0 && gmPaint) {
         if (this.tool === 'fog-room+' || this.tool === 'fog-room-') {
           this.hooks.onCells?.([{ x: tx, y: ty }], true);
-        } else if (this.tool === 'prop-place' || this.tool === 'token-place' || this.tool === 'prop-remove') {
+        } else if (this.tool === 'prop-place' || this.tool === 'token-place' || this.tool === 'prop-remove' || this.tool === 'start') {
           this.hooks.onCells?.([{ x: tx, y: ty }], true);
         } else {
           this.painting = true;
@@ -526,6 +526,20 @@ export class MapRenderer {
       } else {
         if (img.complete) g.drawImage(img, X + 2, Y + 2, px - 4, px - 4);
       }
+    }
+    // ponto de entrada da cena (só o Mestre vê o marcador)
+    if (this.isGm && s.start) {
+      const X = s.start.x * px, Y = s.start.y * px;
+      g.strokeStyle = 'rgba(255,214,90,.9)';
+      g.lineWidth = 2;
+      g.strokeRect(X + 4, Y + 4, px - 8, px - 8);
+      g.fillStyle = '#ffd65a';
+      g.beginPath();
+      g.moveTo(X + px / 2 - 1.5, Y + px - 8); g.lineTo(X + px / 2 - 1.5, Y + 12);
+      g.lineTo(X + px / 2 + 12, Y + 17); g.lineTo(X + px / 2 - 1.5, Y + 22);
+      g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 1;
+      g.strokeRect(X + px / 2 - 2.5, Y + 10, 2.5, px - 18);
     }
   }
 

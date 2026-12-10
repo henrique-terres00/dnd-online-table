@@ -9,6 +9,11 @@ import type { GmTool } from '../renderer';
 import { useT } from '../i18n';
 
 const TILE_NAMES: Record<string, string> = Object.fromEntries(PAINTABLE_TILES.map((t) => [t, TILE_INFO[t].name]));
+const TILE_SWATCH: Record<string, string> = {
+  '1': '#4a4956', '2': '#35343f', c: '#3d332a', '0': '#14141c', '3': '#8a5a2a',
+  '5': '#2a4a66', d: '#152f42', '6': '#c8481a', '7': '#55556a', '8': '#6a6a78',
+  '9': '#2e5a2a', a: '#1f4a1c', b: '#5a4630', e: '#4a3d2c',
+};
 
 export interface GmRendererApi {
   tool: GmTool;
@@ -87,6 +92,7 @@ export default function GmPanel({ net, renderer }: { net: NetSession; renderer: 
             {toolBtn('prop-place', t('📦 Objeto', '📦 Object'), t('Colocar objeto', 'Place object'))}
             {toolBtn('prop-remove', t('🧹 Remover', '🧹 Remove'), t('Remover objeto do tile', 'Remove object from tile'))}
             {toolBtn('token-place', t('👹 Criatura', '👹 Creature'), t('Colocar criatura/NPC do bestiário', 'Place creature/NPC from bestiary'))}
+            {toolBtn('start', t('🚩 Entrada', '🚩 Entrance'), t('Marcar onde os heróis aparecem nesta cena', 'Mark where heroes appear in this scene'))}
           </div>
           <label className="row small">{t('Pincel', 'Brush')} <input type="range" min={1} max={5} value={renderer.brushSize} onChange={(e) => renderer.setTool(renderer.tool, { brush: +e.target.value })} /> {renderer.brushSize}</label>
           <div className="row gap sm-gap">
@@ -94,9 +100,16 @@ export default function GmPanel({ net, renderer }: { net: NetSession; renderer: 
             <button className="btn sm" onClick={() => net.send('gmFog', { all: true, value: false })}>{t('Cobrir tudo', 'Cover all')}</button>
           </div>
           <h4>Tile</h4>
-          <select value={renderer.paintTile} onChange={(e) => renderer.setTool('paint', { tile: e.target.value })}>
-            {PAINTABLE_TILES.map((t) => <option key={t} value={t}>{n(TILE_NAMES[t])}</option>)}
-          </select>
+          <div className="tile-grid">
+            {PAINTABLE_TILES.map((t) => (
+              <button key={t} className={`tile-swatch${renderer.paintTile === t && renderer.tool === 'paint' ? ' on' : ''}`}
+                title={`${n(TILE_NAMES[t])} · ${TILE_INFO[t].move ? '✓' : '✗'}${TILE_INFO[t].sight ? '' : ' ⛶'}`}
+                onClick={() => renderer.setTool('paint', { tile: t })}>
+                <span className="sw" style={{ background: TILE_SWATCH[t] ?? '#333' }} />
+                <em>{n(TILE_NAMES[t])}</em>
+              </button>
+            ))}
+          </div>
           <h4>{t('Objeto', 'Object')}</h4>
           <div className="prop-grid">
             {PROP_KINDS.map((k) => {

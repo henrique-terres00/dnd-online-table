@@ -238,6 +238,27 @@ const D: Record<string, string> = {
   // aparência
   'Curto': 'Short', 'Longo': 'Long', 'Rabo de cavalo': 'Ponytail', 'Tranças': 'Braids', 'Moicano': 'Mohawk', 'Careca': 'Bald',
   'Nenhuma': 'None', 'Cicatriz': 'Scar', 'Pintura de guerra': 'War paint', 'Tatuagem': 'Tattoo',
+  // truques (cantrips) — alguns nomes já existem acima (Raio de Fogo, Chama Sagrada, Zombaria Viciosa)
+  'Raio Congelante': 'Ray of Frost', 'Toque Chocante': 'Shocking Grasp', 'Chicote de Espinhos': 'Thorn Whip',
+  'Luz': 'Light', 'Mão Mágica': 'Mage Hand', 'Prestidigitação (truque)': 'Prestidigitation', 'Orientação': 'Guidance',
+  'Taumaturgia': 'Thaumaturgy', 'Reparar': 'Mending', 'Druidismo': 'Druidcraft', 'Ilusão Menor': 'Minor Illusion',
+  'Amizade': 'Friends', 'gélido': 'cold',
+  // descrições de truques
+  'Labareda arremessada: 1d10 de dano de fogo.': 'Hurled flame: 1d10 fire damage.',
+  'Chama radiante desce sobre o alvo: 1d8 (DES reduz).': 'Radiant flame descends on the target: 1d8 (DEX halves).',
+  'Insulto mágico: 1d4 psíquico e desvantagem no próximo ataque (SAB resiste).': 'Magic insult: 1d4 psychic and disadvantage on next attack (WIS resists).',
+  'Feixe gelado: 1d8 de dano gélido e deslocamento reduzido.': 'Icy beam: 1d8 cold damage and reduced movement.',
+  'Descarga elétrica ao tocar: 1d8 de dano trovejante.': 'Electric shock on touch: 1d8 lightning damage.',
+  'Vinhas espinhosas puxam o alvo: 1d6 perfurante.': 'Thorny vines pull the target: 1d6 piercing.',
+  'Um objeto emite luz brilhante por 1 hora.': 'An object sheds bright light for 1 hour.',
+  'Mão espectral flutuante manipula objetos à distância.': 'Floating spectral hand manipulates objects at range.',
+  'Pequenos truques: acender velas, sabores, sons e marcas.': 'Minor tricks: light candles, flavors, sounds and marks.',
+  'O alvo soma +1d4 em um teste de habilidade.': 'The target adds +1d4 to one ability check.',
+  'Maravilhas menores: voz troante, chamas tremulando, tremores.': 'Minor wonders: booming voice, flickering flames, tremors.',
+  'Conserta um rasgo ou quebra pequena num objeto.': 'Repairs a small tear or break in an object.',
+  'Efeitos naturais: prever o tempo, flores que desabrocham.': 'Nature effects: predict weather, blooming flowers.',
+  'Cria um som ou imagem estática pequena por 1 minuto.': 'Creates a small sound or static image for 1 minute.',
+  'Vantagem em Carisma contra uma criatura por 1 minuto.': 'Advantage on Charisma against one creature for 1 minute.',
 };
 
 /**
