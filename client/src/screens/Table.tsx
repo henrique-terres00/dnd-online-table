@@ -8,7 +8,7 @@ import { NetSession } from '../net';
 import { MapRenderer, type GmTool } from '../renderer';
 import { DiceAnimator } from '../diceAnim';
 import { audio } from '../audio';
-import { monsterUri, portraitUri } from '../art';
+import { charPortraitUri, monsterUri } from '../art';
 import Sheet, { type RollReq } from './Sheet';
 import { LangToggle, useT } from '../i18n';
 import GmPanel from './GmPanel';
@@ -206,7 +206,7 @@ export default function Table({ user, campaignId, roomId, isGm, campaignName, go
               {view.initiative.entries.map((e, i) => (
                 <div key={e.id} className={`init-chip${i === view.initiative.turn ? ' on' : ''} ${e.kind}`}>
                   {e.characterId && view.characters[e.characterId] ? (
-                    <img src={portraitUri(view.characters[e.characterId].race, view.characters[e.characterId].cls, view.characters[e.characterId].appearance)} alt="" />
+                    <img src={charPortraitUri(view.characters[e.characterId])} alt="" />
                   ) : e.tokenId && (view.tokens.find((t) => t.id === e.tokenId)?.sprite) ? (
                     <img src={monsterUri(view.tokens.find((t) => t.id === e.tokenId)!.sprite)} alt="" />
                   ) : null}
@@ -233,7 +233,7 @@ export default function Table({ user, campaignId, roomId, isGm, campaignName, go
 
           {myChar && (
             <div className="attack-bar">
-              <img className="ab-portrait" src={portraitUri(myChar.race, myChar.cls, myChar.appearance)} onClick={() => setRightTab('ficha')} alt="" />
+              <img className="ab-portrait" src={charPortraitUri(myChar)} onClick={() => setRightTab('ficha')} alt="" />
               <div className="ab-info">
                 <b>{myChar.name}</b>
                 <div className="hp-mini"><div style={{ width: `${(myChar.hp / Math.max(1, myChar.maxHp)) * 100}%` }} /></div>

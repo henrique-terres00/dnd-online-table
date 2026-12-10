@@ -53,6 +53,7 @@ export interface CharacterSheet {
   spells: string[];
   cantrips: string[];
   appearance: Appearance;
+  portrait: string;
   backstory: string;
   notes: string;
 }
@@ -246,6 +247,7 @@ export function sanitizeSheet(input: unknown, ids: { id: string; ownerId: string
       beard: ap.beard === true,
       mark: oneOf(ap.mark, MARKS, 'nenhuma'),
     },
+    portrait: typeof o.portrait === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,/.test(o.portrait) && o.portrait.length <= 400_000 ? o.portrait : '',
     backstory: str(o.backstory, 2000),
     notes: str(o.notes, 4000),
   };
@@ -270,6 +272,7 @@ export function newCharacterDefaults(cls: ClassId, race: RaceId): Omit<Character
     deathSaves: { s: 0, f: 0 }, acBonus: 0, armor: '', shield: false, inventory: [] as InventoryItem[], gold: 15, featureUses: {}, slotsUsed: [], conditions: [],
     customAttacks: [] as CustomAttack[], spells: CLASSES[cls].spells ?? [], cantrips: [] as string[],
     appearance: { skin: RACES[race].skinTones[0], hair: '#3b2a1a', eyes: '#3a6ea5', hairStyle: 'curto' as HairStyle, beard: false, mark: 'nenhuma' as Mark },
+    portrait: '',
     backstory: '', notes: '',
   };
   return draft;

@@ -6,7 +6,7 @@ import {
   passivePerception, prof, saveBonus, skillBonus, slotsOf, speedOf, spellAttack, spellDC, XP_TABLE,
   type Ability, type Adv, type CharacterSheet, type SkillId,
 } from '@dnd/shared';
-import { armorUri, portraitUri, spellUri, weaponUri } from '../art';
+import { armorUri, charPortraitUri, fileToPortrait, spellUri, weaponUri } from '../art';
 import { useT } from '../i18n';
 
 export type RollReq = { characterId: string; roll: Record<string, unknown>; adv?: Adv; targetTokenId?: string; checkId?: string };
@@ -45,7 +45,7 @@ export default function Sheet(props: {
   return (
     <div className="sheet">
       <header className="sheet-head">
-        <img src={portraitUri(c.race, c.cls, c.appearance)} alt="" />
+        <img src={charPortraitUri(c)} alt="" />
         <div>
           <h3>{c.name}</h3>
           <div className="muted small">{n(race.name)} · {n(cls.name)} {c.level} · {n(BACKGROUNDS[c.background].name)}</div>
@@ -68,6 +68,12 @@ export default function Sheet(props: {
           <div className="edit-row"><label>XP</label><input type="number" min={0} value={c.xp} onChange={(e) => upd({ xp: Math.max(0, Number(e.target.value) || 0) })} /></div>
           <div className="edit-row"><label>{t('Tendência', 'Alignment')}</label>
             <select value={c.alignment} onChange={(e) => upd({ alignment: e.target.value })}>{ALIGNMENTS.map((a) => <option key={a} value={a}>{n(a)}</option>)}</select>
+          </div>
+          <div className="edit-row"><label>{t('Retrato', 'Portrait')}</label>
+            <label className="chip wide up-label">{t('📷 Trocar imagem', '📷 Change image')}
+              <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) fileToPortrait(f).then((u) => upd({ portrait: u })).catch(() => { }); }} />
+            </label>
+            {c.portrait && <button className="mini" onClick={() => upd({ portrait: '' })}>{t('Remover', 'Remove')}</button>}
           </div>
           <h4 className="edit-h">{t('Atributos base', 'Base abilities')}</h4>
           <div className="edit-ab">

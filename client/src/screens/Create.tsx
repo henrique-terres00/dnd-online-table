@@ -7,7 +7,7 @@ import {
   type Ability, type CharacterSheet, type ClassId, type RaceId, type SkillId,
 } from '@dnd/shared';
 import { api } from '../api';
-import { armorUri, portraitUri, spellUri, titleArt, weaponUri } from '../art';
+import { armorUri, charPortraitUri, fileToPortrait, spellUri, titleArt, weaponUri } from '../art';
 import { audio } from '../audio';
 import { useT } from '../i18n';
 import type { Screen } from '../App';
@@ -55,6 +55,15 @@ export default function Create({ editId, go }: { editId?: string; go: (s: Screen
   const skillsAuto = useMemo(() => new Set<SkillId>([...BACKGROUNDS[draft.background].skills, ...(race.skills ?? [])]), [draft.background, race]);
 
   const set = <K extends keyof CharacterSheet>(k: K, v: CharacterSheet[K]) => setDraft((d) => ({ ...d, [k]: v }));
+
+  const onPortraitFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    fileToPortrait(f).then((uri) => set('portrait', uri)).catch((err) => {
+      setErr(err.message === 'too-large' ? t('Imagem grande demais (máx 6 MB).', 'Image too large (max 6 MB).') : t('Envie um arquivo de imagem (PNG, JPG ou WebP).', 'Please upload an image file (PNG, JPG or WebP).'));
+    });
+  };
 
   const rollPool = () => {
     const vals: number[] = [];
@@ -162,7 +171,7 @@ export default function Create({ editId, go }: { editId?: string; go: (s: Screen
 
         <div className="create-body">
           <aside className="create-preview">
-            <img className="preview-portrait" src={portraitUri(draft.race, draft.cls, draft.appearance)} alt="portrait" />
+            <img className="preview-portrait" src={charPortraitUri(draft)} alt="portrait" />
             <div className="pv-name">{draft.name || t('Sem nome', 'Unnamed')}</div>
             <div className="pv-sub">{n(race.name)} · {n(cls.name)}</div>
             <div className="pv-stats">
@@ -399,6 +408,14 @@ export default function Create({ editId, go }: { editId?: string; go: (s: Screen
                 <h3>{t('Marca', 'Mark')}</h3>
                 <div className="chip-row">{MARKS.map((m) => <button key={m} className={`chip wide${draft.appearance.mark === m ? ' sel' : ''}`} onClick={() => set('appearance', { ...draft.appearance, mark: m })}>{n(MARK_PT[m] ?? m)}</button>)}</div>
                 {draft.race !== 'draconato' && <label className="check"><input type="checkbox" checked={draft.appearance.beard} onChange={(e) => set('appearance', { ...draft.appearance, beard: e.target.checked })} /> {t('Barba', 'Beard')}</label>}
+                <h3>{t('Retrato próprio (opcional)', 'Custom portrait (optional)')}</h3>
+                <p className="hint">{t('Prefere usar uma imagem sua? Ela substitui o retrato gerado acima.', 'Prefer your own art? It replaces the generated portrait above.')}</p>
+                <div className="chip-row">
+                  <label className="chip wide up-label">{t('📷 Enviar imagem', '📷 Upload image')}
+                    <input type="file" accept="image/png,image/jpeg,image/webp" onChange={onPortraitFile} />
+                  </label>
+                  {draft.portrait && <button className="chip" onClick={() => set('portrait', '')}>{t('Remover imagem', 'Remove image')}</button>}
+                </div>
                 <h3>{t('História (opcional)', 'Story (optional)')}</h3>
                 <textarea rows={4} maxLength={2000} value={draft.backstory} onChange={(e) => set('backstory', e.target.value)} placeholder={t('De onde vem seu herói? O que o trouxe até aqui?', 'Where does your hero come from? What brought them here?')} />
               </div>

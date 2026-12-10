@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, type CampaignSummary, type User } from '../api';
 import type { CharacterSheet } from '@dnd/shared';
 import { CLASSES, RACES, hpStatus } from '@dnd/shared';
-import { portraitUri, titleArt } from '../art';
+import { charPortraitUri, titleArt } from '../art';
 import { audio } from '../audio';
 import { LangToggle, useT } from '../i18n';
 import type { Screen } from '../App';
@@ -95,7 +95,7 @@ export default function Home({ user, go, onLogout }: { user: User; go: (s: Scree
           <div className="char-list">
             {chars.map((c) => (
               <div key={c.id} className="char-card">
-                <img src={portraitUri(c.race, c.cls, c.appearance)} alt="" />
+                <img src={charPortraitUri(c)} alt="" />
                 <div className="cc-info">
                   <div className="cc-name">{c.name}</div>
                   <div className="cc-sub">{n(RACES[c.race].name)} · {n(CLASSES[c.cls].name)} · {t('Nv', 'Lv')} {c.level}</div>
@@ -151,7 +151,7 @@ export default function Home({ user, go, onLogout }: { user: User; go: (s: Scree
                   setPickFor(null);
                   await openTable({ ...pickFor, character_id: c.id });
                 }}>
-                  <img src={portraitUri(c.race, c.cls, c.appearance)} alt="" />
+                  <img src={charPortraitUri(c)} alt="" />
                   <div className="cc-info">
                     <div className="cc-name">{c.name}</div>
                     <div className="cc-sub">{n(RACES[c.race].name)} · {n(CLASSES[c.cls].name)} · {t('Nv', 'Lv')} {c.level}</div>

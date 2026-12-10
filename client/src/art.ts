@@ -205,6 +205,55 @@ export function portraitUri(race: RaceId, cls: ClassId, ap: Appearance): string 
   return uri(portraitSvg(race, cls, ap));
 }
 
+// ---------- retrato personalizado ----------
+export function fileToPortrait(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith('image/')) return reject(new Error('not-image'));
+    if (file.size > 6_000_000) return reject(new Error('too-large'));
+    const img = new Image();
+    img.onload = () => {
+      const cv = document.createElement('canvas');
+      cv.width = 220; cv.height = 260;
+      const g = cv.getContext('2d')!;
+      g.fillStyle = '#16161e';
+      g.fillRect(0, 0, 220, 260);
+      const s = Math.max(220 / img.width, 260 / img.height);
+      const w = img.width * s, h = img.height * s;
+      g.drawImage(img, (220 - w) / 2, (260 - h) / 2, w, h);
+      URL.revokeObjectURL(img.src);
+      resolve(cv.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => reject(new Error('bad-image'));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+const hashStr = (s: string): string => {
+  let h = 0;
+  for (let i = 0; i < s.length; i += 89) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0;
+  return h.toString(36);
+};
+
+type PortraitSource = { race: RaceId; cls: ClassId; appearance: Appearance; portrait?: string; id?: string };
+
+export function charPortraitUri(c: PortraitSource): string {
+  return c.portrait ? c.portrait : portraitUri(c.race, c.cls, c.appearance);
+}
+
+export function charSprite(c: PortraitSource): HTMLImageElement {
+  if (c.portrait) {
+    const key = `pcimg:${c.id ?? c.race}:${hashStr(c.portrait)}`;
+    let im = imgCache.get(key);
+    if (!im || im.src !== c.portrait) {
+      im = new Image();
+      im.src = c.portrait;
+      imgCache.set(key, im);
+    }
+    return im;
+  }
+  return svgImage(`pc:${c.race}:${c.cls}:${JSON.stringify(c.appearance)}`, portraitSvg(c.race, c.cls, c.appearance));
+}
+
 // ---------- sprites de monstros ----------
 const M = (body: string, extra = '') =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">${extra}${body}</svg>`;

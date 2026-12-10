@@ -2,7 +2,7 @@ import {
   TILE_INFO, PROPS, TILE, canStand, dist, findPath, idx, personalVision,
   type SceneView, type TableView, type Tile, type TokenView, VISION_LONG,
 } from '@dnd/shared';
-import { monsterImage, propImage, svgImage, portraitSvg } from './art';
+import { charSprite, monsterImage, propImage, svgImage } from './art';
 
 export type GmTool =
   | 'select' | 'fog+' | 'fog-' | 'fog-room+' | 'fog-room-' | 'paint' | 'prop-place' | 'prop-remove' | 'token-place' | 'erase-token' | 'start';
@@ -84,7 +84,7 @@ export class MapRenderer {
 
   destroy() { cancelAnimationFrame(this.raf); }
 
-  setData(scene: SceneView | null, view: TableView | null, isGm: boolean, myTokenId: string, myChar?: { race: import('@dnd/shared').RaceId; cls: import('@dnd/shared').ClassId; appearance: import('@dnd/shared').Appearance }) {
+  setData(scene: SceneView | null, view: TableView | null, isGm: boolean, myTokenId: string, myChar?: { race: import('@dnd/shared').RaceId; cls: import('@dnd/shared').ClassId; appearance: import('@dnd/shared').Appearance; portrait?: string }) {
     this.isGm = isGm;
     this.myTokenId = myTokenId;
     const newScene = !this.scene || this.scene.id !== scene?.id;
@@ -102,7 +102,7 @@ export class MapRenderer {
       if (newScene) this.centerOnStart();
     }
     if (myChar) {
-      this.myCharSprite = svgImage(`pc:${myChar.race}:${myChar.cls}:${JSON.stringify(myChar.appearance)}`, portraitSvg(myChar.race, myChar.cls, myChar.appearance));
+      this.myCharSprite = charSprite(myChar);
     }
   }
 
@@ -624,7 +624,7 @@ export class MapRenderer {
       let img: HTMLImageElement | null = null;
       if (t.kind === 'pc' && t.characterId) {
         const c = this.view!.characters[t.characterId];
-        img = c ? svgImage(`pc:${c.race}:${c.cls}:${JSON.stringify(c.appearance)}`, portraitSvg(c.race, c.cls, c.appearance)) : this.myCharSprite;
+        img = c ? charSprite({ ...c, id: t.characterId }) : this.myCharSprite;
       } else {
         img = monsterImage(t.sprite || 'goblin');
       }
