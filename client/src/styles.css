@@ -518,3 +518,12 @@ input:disabled, textarea:disabled, select:disabled { opacity: 0.55; }
 .lang-toggle.login-lang { position: fixed; top: 18px; right: 22px; z-index: 30; }
 .up-label { position: relative; overflow: hidden; cursor: pointer; }
 .up-label input[type="file"] { display: none; }
+
+.preview-portrait-wrap { position: relative; width: 170px; }
+.preview-portrait-label { display: block; position: relative; cursor: pointer; }
+.preview-portrait-label input[type="file"] { display: none; }
+.preview-portrait-label:hover .preview-portrait { border-color: #ffd97a; filter: brightness(1.08); }
+.pp-cam { position: absolute; right: 6px; bottom: 6px; width: 30px; height: 30px; border-radius: 50%; background: rgba(10,10,16,.85); border: 1px solid var(--gold); display: flex; align-items: center; justify-content: center; font-size: 15px; transition: transform .15s; }
+.preview-portrait-label:hover .pp-cam { transform: scale(1.12); }
+.pp-remove { position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; border-radius: 50%; background: #3a1a1a; border: 1px solid #c05a4a; color: #e8b0a8; font-size: 12px; cursor: pointer; }
+.pp-remove:hover { background: #5a2a22; }

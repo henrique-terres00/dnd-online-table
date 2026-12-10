@@ -171,7 +171,14 @@ export default function Create({ editId, go }: { editId?: string; go: (s: Screen
 
         <div className="create-body">
           <aside className="create-preview">
-            <img className="preview-portrait" src={charPortraitUri(draft)} alt="portrait" />
+            <div className="preview-portrait-wrap">
+              <label className="preview-portrait-label" title={t('Enviar retrato próprio (PNG, JPG ou WebP)', 'Upload custom portrait (PNG, JPG or WebP)')}>
+                <img className="preview-portrait" src={charPortraitUri(draft)} alt="portrait" />
+                <span className="pp-cam">📷</span>
+                <input type="file" accept="image/png,image/jpeg,image/webp" onChange={onPortraitFile} />
+              </label>
+              {draft.portrait && <button className="pp-remove" title={t('Remover imagem', 'Remove image')} onClick={() => set('portrait', '')}>✕</button>}
+            </div>
             <div className="pv-name">{draft.name || t('Sem nome', 'Unnamed')}</div>
             <div className="pv-sub">{n(race.name)} · {n(cls.name)}</div>
             <div className="pv-stats">
@@ -408,14 +415,7 @@ export default function Create({ editId, go }: { editId?: string; go: (s: Screen
                 <h3>{t('Marca', 'Mark')}</h3>
                 <div className="chip-row">{MARKS.map((m) => <button key={m} className={`chip wide${draft.appearance.mark === m ? ' sel' : ''}`} onClick={() => set('appearance', { ...draft.appearance, mark: m })}>{n(MARK_PT[m] ?? m)}</button>)}</div>
                 {draft.race !== 'draconato' && <label className="check"><input type="checkbox" checked={draft.appearance.beard} onChange={(e) => set('appearance', { ...draft.appearance, beard: e.target.checked })} /> {t('Barba', 'Beard')}</label>}
-                <h3>{t('Retrato próprio (opcional)', 'Custom portrait (optional)')}</h3>
-                <p className="hint">{t('Prefere usar uma imagem sua? Ela substitui o retrato gerado acima.', 'Prefer your own art? It replaces the generated portrait above.')}</p>
-                <div className="chip-row">
-                  <label className="chip wide up-label">{t('📷 Enviar imagem', '📷 Upload image')}
-                    <input type="file" accept="image/png,image/jpeg,image/webp" onChange={onPortraitFile} />
-                  </label>
-                  {draft.portrait && <button className="chip" onClick={() => set('portrait', '')}>{t('Remover imagem', 'Remove image')}</button>}
-                </div>
+                <p className="hint">{t('💡 Prefere uma imagem sua? Clique na foto do herói ao lado para enviar um retrato próprio.', '💡 Prefer your own art? Click the hero portrait on the side to upload a custom image.')}</p>
                 <h3>{t('História (opcional)', 'Story (optional)')}</h3>
                 <textarea rows={4} maxLength={2000} value={draft.backstory} onChange={(e) => set('backstory', e.target.value)} placeholder={t('De onde vem seu herói? O que o trouxe até aqui?', 'Where does your hero come from? What brought them here?')} />
               </div>
