@@ -99,6 +99,15 @@ const D: Record<string, string> = {
   'Rocha': 'Rock', 'Piso': 'Floor', 'Corredor': 'Corridor', 'Porta': 'Door', 'Porta aberta': 'Open door',
   'Água rasa': 'Shallow water', 'Lava': 'Lava', 'Pilar': 'Pillar', 'Escadas': 'Stairs', 'Grama': 'Grass',
   'Árvore': 'Tree', 'Assoalho': 'Floorboards', 'Parede': 'Wall', 'Água funda': 'Deep water', 'Terra': 'Dirt',
+  'Areia': 'Sand', 'Gelo': 'Ice', 'Ponte': 'Bridge', 'Lama': 'Mud',
+  // props novos
+  'Árvore frondosa': 'Leafy tree', 'Pinheiro': 'Pine tree', 'Árvore morta': 'Dead tree', 'Tronco caído': 'Fallen log',
+  'Cogumelo gigante': 'Giant mushroom', 'Canteiro de flores': 'Flower bed',
+  'Ossada gigante': 'Giant skeleton', 'Crânio colossal': 'Colossal skull', 'Túmulo': 'Grave', 'Sarcófago': 'Sarcophagus',
+  'Jaula': 'Cage', 'Correntes': 'Chains', 'Poço antigo': 'Old well', 'Alavanca': 'Lever', 'Estacas afiadas': 'Sharp stakes',
+  'Estandarte': 'Banner', 'Lareira': 'Fireplace', 'Bigorna': 'Anvil', 'Carroça': 'Wagon', 'Pilha de tesouro': 'Treasure hoard',
+  'Atril de tomo': 'Tome lectern', 'Barraca': 'Tent', 'Sino de bronze': 'Bronze bell',
+  'Círculo de invocação': 'Summoning circle', 'Portal arcano': 'Arcane portal', 'Cristal arcano': 'Arcane crystal',
   // props
   'Baú': 'Chest', 'Barril': 'Barrel', 'Mesa': 'Table', 'Estante': 'Bookshelf', 'Altar': 'Altar', 'Fonte': 'Fountain',
   'Estátua': 'Statue', 'Braseiro': 'Brazier', 'Tocha': 'Torch', 'Ossos': 'Bones', 'Entulho': 'Rubble', 'Sangue': 'Blood',

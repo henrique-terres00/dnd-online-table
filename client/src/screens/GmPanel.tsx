@@ -13,6 +13,7 @@ const TILE_SWATCH: Record<string, string> = {
   '1': '#4a4956', '2': '#35343f', c: '#3d332a', '0': '#14141c', '3': '#8a5a2a',
   '5': '#2a4a66', d: '#152f42', '6': '#c8481a', '7': '#55556a', '8': '#6a6a78',
   '9': '#2e5a2a', a: '#1f4a1c', b: '#5a4630', e: '#4a3d2c',
+  f: '#b89a5a', g: '#9ec8dd', h: '#7a5a38', i: '#5a4630',
 };
 
 export interface GmRendererApi {

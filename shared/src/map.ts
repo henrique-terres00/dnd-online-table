@@ -2,6 +2,7 @@
 export const TILE = {
   ROCK: '0', FLOOR: '1', CORRIDOR: '2', DOOR: '3', DOOR_OPEN: '4', WATER: '5', LAVA: '6', PILLAR: '7',
   STAIRS: '8', GRASS: '9', TREE: 'a', WOOD: 'b', WALL: 'c', DEEP: 'd', DIRT: 'e',
+  SAND: 'f', ICE: 'g', BRIDGE: 'h', MUD: 'i',
 } as const;
 export type Tile = (typeof TILE)[keyof typeof TILE];
 
@@ -21,13 +22,21 @@ export const TILE_INFO: Record<Tile, { name: string; move: boolean; sight: boole
   c: { name: 'Parede', move: false, sight: false },
   d: { name: 'Água funda', move: false, sight: true },
   e: { name: 'Terra', move: true, sight: true },
+  f: { name: 'Areia', move: true, sight: true },
+  g: { name: 'Gelo', move: true, sight: true },
+  h: { name: 'Ponte', move: true, sight: true },
+  i: { name: 'Lama', move: true, sight: true },
 };
-export const PAINTABLE_TILES: Tile[] = ['1', '2', 'c', '0', '3', '5', 'd', '6', '7', '8', '9', 'a', 'b', 'e'];
+export const PAINTABLE_TILES: Tile[] = ['1', '2', 'c', '0', '3', '5', 'd', '6', '7', '8', '9', 'a', 'b', 'e', 'f', 'g', 'h', 'i'];
 export const isTile = (v: unknown): v is Tile => typeof v === 'string' && v.length === 1 && v in TILE_INFO;
 
 export type PropKind =
   | 'bau' | 'barril' | 'mesa' | 'estante' | 'altar' | 'fonte' | 'estatua' | 'braseiro' | 'tocha' | 'ossos'
-  | 'entulho' | 'sangue' | 'fogueira' | 'cama' | 'caixote' | 'trono' | 'teia' | 'cogumelo' | 'pedra' | 'arbusto' | 'luz' | 'balcao';
+  | 'entulho' | 'sangue' | 'fogueira' | 'cama' | 'caixote' | 'trono' | 'teia' | 'cogumelo' | 'pedra' | 'arbusto' | 'luz' | 'balcao'
+  | 'arvore' | 'pinheiro' | 'arvore-morta' | 'tronco' | 'cogumelo-g' | 'jardim'
+  | 'ossada' | 'cranio' | 'tumulo' | 'caixao' | 'gaiola' | 'correntes' | 'poco' | 'alavanca' | 'armadilha'
+  | 'estandarte' | 'lareira' | 'bigorna' | 'carroca' | 'pilha-ouro' | 'atril' | 'barraca' | 'sino'
+  | 'circulo' | 'portal' | 'cristal';
 
 export const PROPS: Record<PropKind, { name: string; block: boolean; light?: { r: number; color: string } }> = {
   bau: { name: 'Baú', block: true },
@@ -52,6 +61,36 @@ export const PROPS: Record<PropKind, { name: string; block: boolean; light?: { r
   arbusto: { name: 'Arbusto', block: false },
   luz: { name: 'Luz mágica', block: false, light: { r: 6, color: '#fff2c0' } },
   balcao: { name: 'Balcão', block: true },
+  // natureza
+  arvore: { name: 'Árvore frondosa', block: true },
+  pinheiro: { name: 'Pinheiro', block: true },
+  'arvore-morta': { name: 'Árvore morta', block: true },
+  tronco: { name: 'Tronco caído', block: true },
+  'cogumelo-g': { name: 'Cogumelo gigante', block: true, light: { r: 3, color: '#5affd0' } },
+  jardim: { name: 'Canteiro de flores', block: false },
+  // ossadas e cripta
+  ossada: { name: 'Ossada gigante', block: true },
+  cranio: { name: 'Crânio colossal', block: true },
+  tumulo: { name: 'Túmulo', block: true },
+  caixao: { name: 'Sarcófago', block: true },
+  gaiola: { name: 'Jaula', block: true },
+  correntes: { name: 'Correntes', block: false },
+  poco: { name: 'Poço antigo', block: true },
+  alavanca: { name: 'Alavanca', block: false },
+  armadilha: { name: 'Estacas afiadas', block: false },
+  // castelo e acampamento
+  estandarte: { name: 'Estandarte', block: false },
+  lareira: { name: 'Lareira', block: true, light: { r: 5, color: '#ff9a3c' } },
+  bigorna: { name: 'Bigorna', block: true },
+  carroca: { name: 'Carroça', block: true },
+  'pilha-ouro': { name: 'Pilha de tesouro', block: false },
+  atril: { name: 'Atril de tomo', block: true },
+  barraca: { name: 'Barraca', block: true },
+  sino: { name: 'Sino de bronze', block: true },
+  // arcano
+  circulo: { name: 'Círculo de invocação', block: false, light: { r: 4, color: '#a070ff' } },
+  portal: { name: 'Portal arcano', block: false, light: { r: 5, color: '#7a5ae8' } },
+  cristal: { name: 'Cristal arcano', block: true, light: { r: 5, color: '#70d0ff' } },
 };
 export const PROP_KINDS = Object.keys(PROPS) as PropKind[];
 

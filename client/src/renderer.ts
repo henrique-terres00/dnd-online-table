@@ -276,6 +276,39 @@ export class MapRenderer {
           g.fillStyle = 'rgba(0,0,0,.18)'; if (h > 0.6) { g.beginPath(); g.arc(X + h * 36, Y + 12, 3, 0, 7); g.fill(); }
           break;
         }
+        case 'f': {
+          g.fillStyle = h < 0.5 ? '#b89a5a' : '#ac8f52'; g.fillRect(X, Y, px, px);
+          g.fillStyle = 'rgba(255,240,200,.18)';
+          if (h > 0.35) { g.beginPath(); g.arc(X + h * 40, Y + 10 + h * 20, 1.6, 0, 7); g.fill(); g.beginPath(); g.arc(X + 10 + h * 24, Y + 30 + h * 8, 1.2, 0, 7); g.fill(); }
+          g.strokeStyle = 'rgba(90,70,30,.25)'; g.lineWidth = 1;
+          g.beginPath(); g.moveTo(X + 4, Y + 14 + h * 8); g.quadraticCurveTo(X + 22, Y + 10 + h * 8, X + 42, Y + 14 + h * 8); g.stroke();
+          break;
+        }
+        case 'g': {
+          g.fillStyle = h < 0.5 ? '#9ec8dd' : '#93bed4'; g.fillRect(X, Y, px, px);
+          g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1;
+          if (h > 0.4) { g.beginPath(); g.moveTo(X + 6 + h * 10, Y + 8); g.lineTo(X + 20 + h * 16, Y + 20); g.stroke(); }
+          if (h > 0.7) { g.beginPath(); g.moveTo(X + 30, Y + 30 + h * 8); g.lineTo(X + 12, Y + 34 + h * 4); g.stroke(); }
+          g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(X + 4, Y + 4, px - 30, 5);
+          break;
+        }
+        case 'h': {
+          g.fillStyle = '#5a4630'; g.fillRect(X, Y, px, px);
+          g.strokeStyle = 'rgba(0,0,0,.32)'; g.lineWidth = 1;
+          for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(X, Y + 8 + i * 15); g.lineTo(X + px, Y + 8 + i * 15); g.stroke(); }
+          g.strokeStyle = '#8a7444'; g.lineWidth = 2.5;
+          g.beginPath(); g.moveTo(X + 4, Y); g.lineTo(X + 4, Y + px); g.moveTo(X + px - 4, Y); g.lineTo(X + px - 4, Y + px); g.stroke();
+          g.fillStyle = 'rgba(0,0,0,.14)'; if (h > 0.5) g.fillRect(X, Y + 22, px, 4);
+          break;
+        }
+        case 'i': {
+          g.fillStyle = h < 0.5 ? '#5a4630' : '#524029'; g.fillRect(X, Y, px, px);
+          g.fillStyle = 'rgba(30,20,10,.3)';
+          if (h > 0.45) { g.beginPath(); g.ellipse(X + h * 36, Y + 16, 7, 4, h * 2, 0, 7); g.fill(); }
+          g.fillStyle = 'rgba(160,140,90,.35)';
+          if (h > 0.65) { g.beginPath(); g.arc(X + 12 + h * 20, Y + 30, 2, 0, 7); g.fill(); g.beginPath(); g.arc(X + 30, Y + 10 + h * 10, 1.5, 0, 7); g.fill(); }
+          break;
+        }
       }
     }
 
