@@ -277,6 +277,114 @@ export const PROP_SVGS: Record<string, string> = {
 export function propImage(kind: string): HTMLImageElement {
   return svgImage(`prop:${kind}`, PROP_SVGS[kind] ?? PROP_SVGS.pedra);
 }
+export function propUri(kind: string): string {
+  const key = `propu:${kind}`;
+  let u = cache.get(key);
+  if (!u) { u = uri(PROP_SVGS[kind] ?? PROP_SVGS.pedra); cache.set(key, u); }
+  return u;
+}
+
+// ---------- ícones de magias e truques ----------
+const I = (g: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="10" fill="#16161e"/>${g}</svg>`;
+
+const SPELL_ICONS: Record<string, string> = {
+  'Mísseis Mágicos': I(`<path d="M8 36 l11 -9 M18 40 l11 -9 M28 44 l11 -9" stroke="#b9a6ff" stroke-width="3"/><path d="M19 27 l10 -2 -8 -5 z M29 31 l10 -2 -8 -5 z M39 35 l10 -2 -8 -5 z" fill="#d8c8ff"/>`),
+  'Escudo Arcano': I(`<path d="M24 8 l14 5 v12 q0 11 -14 15 q-14 -4 -14 -15 v-12 z" fill="#2a4a66" stroke="#8ad0ff" stroke-width="2.5"/><path d="M24 14 v18 M17 20 h14" stroke="#8ad0ff" stroke-width="2.5" opacity=".8"/>`),
+  'Sono': I(`<path d="M10 34 h10 l-10 -12 h10" stroke="#9ab4ff" stroke-width="3" fill="none"/><path d="M24 26 h8 l-8 -9 h8" stroke="#9ab4ff" stroke-width="2.4" fill="none"/><path d="M34 18 h6 l-6 -6 h6" stroke="#9ab4ff" stroke-width="1.8" fill="none"/>`),
+  'Mãos Flamejantes': I(`<path d="M12 38 q-4 -10 4 -16 q2 6 6 6 q-2 -10 4 -18 q2 8 8 10 q6 -4 4 -10 q8 6 4 18 q-4 10 -16 10 q-10 0 -14 -0 z" fill="#ff7a3a"/><path d="M22 38 q-2 -6 2 -10 q4 4 6 8 q-2 4 -8 2 z" fill="#ffd23e"/>`),
+  'Passo Nebuloso': I(`<ellipse cx="24" cy="24" rx="10" ry="17" fill="none" stroke="#7ad0e8" stroke-width="3"/><ellipse cx="24" cy="24" rx="5" ry="10" fill="#7ad0e8" opacity=".4"/><path d="M8 24 h8 M32 24 h8" stroke="#7ad0e8" stroke-width="2" opacity=".6"/>`),
+  'Bola de Fogo': I(`<circle cx="24" cy="26" r="11" fill="#ff6a2a"/><circle cx="24" cy="26" r="6" fill="#ffd23e"/><path d="M14 14 q4 -6 8 -4 M24 10 q4 4 8 2 M30 14 q6 -4 8 0" stroke="#ff8a3a" stroke-width="3" fill="none"/>`),
+  'Curar Ferimentos': I(`<path d="M20 10 h8 v10 h10 v8 h-10 v10 h-8 v-10 h-10 v-8 h10 z" fill="#7ae8a0"/><circle cx="24" cy="24" r="18" fill="none" stroke="#7ae8a0" stroke-width="1.5" opacity=".4"/>`),
+  'Palavra Curativa': I(`<path d="M22 14 h6 v8 h8 v6 h-8 v8 h-6 v-8 h-8 v-6 h8 z" fill="#a0f0c0"/><path d="M10 12 q6 4 0 10 M38 12 q-6 4 0 10" stroke="#a0f0c0" stroke-width="2" fill="none"/>`),
+  'Bênção': I(`<circle cx="24" cy="20" r="7" fill="#ffd65a"/><g stroke="#ffd65a" stroke-width="2.5"><path d="M24 6 v4 M24 30 v4 M10 20 h4 M34 20 h4 M14 10 l3 3 M34 10 l-3 3 M14 30 l3 -3 M34 30 l-3 -3"/></g><path d="M14 38 q10 -6 20 0" stroke="#ffd65a" stroke-width="2.5" fill="none"/>`),
+  'Escudo da Fé': I(`<path d="M24 8 l14 5 v12 q0 11 -14 15 q-14 -4 -14 -15 v-12 z" fill="#4a4020" stroke="#e6c95c" stroke-width="2.5"/><path d="M24 16 l2.5 6 6.5.5 -5 4 1.5 6.5 -5.5 -3.5 -5.5 3.5 1.5 -6.5 -5 -4 6.5 -.5 z" fill="#e6c95c"/>`),
+  'Arma Espiritual': I(`<path d="M26 6 l4 4 -14 18 -4 -4 z" fill="#a0c8ff"/><path d="M14 24 l-4 8 8 -4 z M12 32 l-3 8 8 -3" fill="#a0c8ff" opacity=".7"/><path d="M30 8 l6 -2 -2 6" stroke="#a0c8ff" stroke-width="2" fill="none"/><circle cx="34" cy="34" r="7" fill="none" stroke="#a0c8ff" stroke-width="2" opacity=".5"/>`),
+  'Espíritos Guardiões': I(`<circle cx="24" cy="24" r="15" fill="none" stroke="#d0f0ff" stroke-width="2" stroke-dasharray="4 3"/><path d="M24 14 q6 4 0 10 q-6 -4 0 -10 z" fill="#d0f0ff"/><circle cx="14" cy="28" r="3" fill="#d0f0ff" opacity=".8"/><circle cx="34" cy="28" r="3" fill="#d0f0ff" opacity=".8"/><circle cx="24" cy="36" r="3" fill="#d0f0ff" opacity=".8"/>`),
+  'Marca do Caçador': I(`<circle cx="24" cy="24" r="13" fill="none" stroke="#e6c95c" stroke-width="2.5"/><circle cx="24" cy="24" r="4" fill="#e6c95c"/><path d="M24 6 v8 M24 34 v8 M6 24 h8 M34 24 h8" stroke="#e6c95c" stroke-width="2.5"/>`),
+  'Constrição': I(`<path d="M10 40 q8 -20 18 -28 q6 -4 12 -2" stroke="#5a8a3c" stroke-width="4" fill="none"/><path d="M18 30 l-6 -2 M24 22 l-4 -6 M32 16 l-2 -6" stroke="#3a5a28" stroke-width="3"/><circle cx="38" cy="12" r="3" fill="#6ab04a"/>`),
+  'Passos Sem Pegadas': I(`<ellipse cx="18" cy="30" rx="6" ry="9" fill="#a8a290" transform="rotate(-15 18 30)"/><ellipse cx="30" cy="16" rx="6" ry="9" fill="#a8a290" transform="rotate(-15 30 16)" opacity=".6"/>`),
+  'Destruição Colérica': I(`<path d="M26 8 l4 4 -14 16 -4 -4 z" fill="#ffd65a"/><path d="M12 24 l-4 8 8 -4 z" fill="#ffd65a" opacity=".8"/><path d="M14 12 l4 4 M36 10 l-4 4 M38 22 l4 -2" stroke="#ffd65a" stroke-width="2"/>`),
+  'Auxílio': I(`<path d="M24 36 q-12 -8 -12 -16 q0 -6 6 -6 q4 0 6 4 q2 -4 6 -4 q6 0 6 6 q0 8 -12 16 z" fill="#ff8aa0"/><circle cx="36" cy="14" r="5" fill="#ff8aa0" opacity=".6"/><circle cx="12" cy="14" r="4" fill="#ff8aa0" opacity=".4"/>`),
+  'Riso Histérico': I(`<circle cx="24" cy="24" r="15" fill="#ffd65a"/><path d="M16 22 q4 -4 8 0 M28 22 q4 -4 8 0" stroke="#7a5a1a" stroke-width="2.5" fill="none"/><path d="M15 28 q9 9 18 0 q-9 4 -18 0 z" fill="#7a3a1a"/>`),
+  'Onda Trovejante': I(`<path d="M6 20 q8 -8 14 0 q6 8 14 0 M6 30 q8 -8 14 0 q6 8 14 0 M14 40 q8 -8 14 0 q6 8 14 0" stroke="#6ab0ff" stroke-width="3.5" fill="none"/>`),
+  'Enfeitiçar Pessoa': I(`<path d="M24 38 q-13 -9 -13 -17 q0 -7 6 -7 q5 0 7 5 q2 -5 7 -5 q6 0 6 7 q0 8 -13 17 z" fill="#ff6a8a"/><path d="M32 8 l6 6 M36 8 l-6 6" stroke="#ff6a8a" stroke-width="2"/>`),
+  'Invisibilidade': I(`<ellipse cx="24" cy="22" rx="13" ry="8" fill="none" stroke="#9aa4b2" stroke-width="2.5"/><circle cx="24" cy="22" r="4" fill="#9aa4b2"/><path d="M10 38 L38 10" stroke="#e85a5a" stroke-width="3"/>`),
+  // truques
+  'Raio de Fogo': I(`<path d="M8 30 q10 -16 32 -18 l-4 6 6 -2 q-12 14 -34 18 z" fill="#ff8a3a"/><path d="M14 28 q8 -8 20 -12" stroke="#ffd23e" stroke-width="3" fill="none"/>`),
+  'Chama Sagrada': I(`<circle cx="24" cy="12" r="5" fill="none" stroke="#ffd65a" stroke-width="2"/><path d="M24 16 q8 8 4 14 q-2 -4 -5 -5 q3 5 0 9 q-6 -4 -4 -12 q1 -4 5 -6 z" fill="#ffd65a"/><path d="M24 22 q3 3 1.5 7 q-3 -2 -1.5 -7 z" fill="#fff2c0"/>`),
+  'Zombaria Viciosa': I(`<ellipse cx="24" cy="26" rx="14" ry="11" fill="#c07aff" opacity=".9"/><circle cx="18" cy="23" r="3" fill="#16161e"/><circle cx="30" cy="23" r="3" fill="#16161e"/><path d="M16 32 q8 -6 16 0" stroke="#16161e" stroke-width="2.5" fill="none"/><path d="M10 10 l6 4 M38 10 l-6 4" stroke="#c07aff" stroke-width="2.5"/>`),
+  'Raio Congelante': I(`<path d="M24 8 v32 M10 16 l28 16 M38 16 l-28 16" stroke="#8ad0ff" stroke-width="2.5"/><path d="M24 8 l-3 5 M24 8 l3 5 M24 40 l-3 -5 M24 40 l3 -5 M10 16 l6 1 M38 32 l-6 -1 M38 16 l-6 1 M10 32 l6 -1" stroke="#8ad0ff" stroke-width="2"/>`),
+  'Toque Chocante': I(`<path d="M27 6 L14 26 h8 l-4 16 L34 20 h-9 z" fill="#ffd23e"/>`),
+  'Chicote de Espinhos': I(`<path d="M8 40 q12 -22 32 -28" stroke="#6ab04a" stroke-width="3.5" fill="none"/><path d="M16 32 l-5 -4 M24 26 l-2 -7 M33 20 l0 -7" stroke="#3a6a28" stroke-width="2.5"/><path d="M38 12 l6 -2 -4 6 z" fill="#6ab04a"/>`),
+  'Luz': I(`<circle cx="24" cy="24" r="8" fill="#fff2c0"/><g stroke="#fff2c0" stroke-width="2.5"><path d="M24 8 v5 M24 35 v5 M8 24 h5 M35 24 h5 M13 13 l3.5 3.5 M35 13 l-3.5 3.5 M13 35 l3.5 -3.5 M35 35 l-3.5 -3.5"/></g>`),
+  'Mão Mágica': I(`<path d="M18 38 v-14 q0 -3 3 -3 v10 M21 24 v-11 q0 -3 3 -3 q3 0 3 3 v10 M27 23 v-12 q0 -3 3 -3 q3 0 3 3 v12 M33 23 v-8 q0 -3 3 -3 q3 0 3 3 v14 q0 9 -10 9 q-8 0 -11 -6 l-4 -7 q-1 -3 2 -4 q2 -1 4 1 z" fill="#b9a6ff"/>`),
+  'Prestidigitação (truque)': I(`<path d="M24 10 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3 z" fill="#fff2c0"/><path d="M36 32 l1.5 4.5 4.5 1.5 -4.5 1.5 -1.5 4.5 -1.5 -4.5 -4.5 -1.5 4.5 -1.5 z" fill="#fff2c0" opacity=".7"/><circle cx="12" cy="34" r="2" fill="#fff2c0" opacity=".6"/>`),
+  'Orientação': I(`<path d="M24 8 l4.5 10.5 11 .5 -8.5 7.5 3 11 -10 -6.5 -10 6.5 3 -11 -8.5 -7.5 11 -.5 z" fill="#ffd65a"/><path d="M10 40 q14 -6 28 0" stroke="#ffd65a" stroke-width="2" fill="none" opacity=".6"/>`),
+  'Taumaturgia': I(`<path d="M16 10 q10 -4 16 0 M12 18 q12 -6 24 0 M8 26 q16 -8 32 0" stroke="#c8a03a" stroke-width="2.5" fill="none"/><path d="M18 30 h12 l-2 10 h-8 z" fill="#c8a03a"/>`),
+  'Reparar': I(`<rect x="21" y="18" width="6" height="24" rx="2" fill="#8a6a4a"/><path d="M14 10 h20 l-3 8 h-14 z" fill="#a8a290"/><circle cx="24" cy="14" r="3" fill="#16161e"/>`),
+  'Druidismo': I(`<path d="M24 38 q-12 -10 -6 -24 q10 -6 16 4 q4 14 -10 20 z" fill="#5aa04a"/><path d="M24 36 q2 -14 8 -22" stroke="#3a6a30" stroke-width="2" fill="none"/>`),
+  'Ilusão Menor': I(`<path d="M14 12 l10 6 -10 6 -10 -6 z" fill="#9a8ad0" opacity=".7"/><path d="M34 24 l10 6 -10 6 -10 -6 z" fill="#9a8ad0"/><path d="M14 12 l10 6 M34 24 l10 6" stroke="#c8b8ff" stroke-width="1.5" fill="none"/>`),
+  'Amizade': I(`<circle cx="17" cy="22" r="8" fill="#ff9ab0"/><circle cx="31" cy="22" r="8" fill="#ffb0c0"/><path d="M13 26 q4 4 8 0 M27 26 q4 4 8 0" stroke="#7a2038" stroke-width="2" fill="none"/><circle cx="24" cy="38" r="3" fill="#ff6a8a"/>`),
+};
+const SPELL_FALLBACK = I(`<path d="M24 10 l3.5 10.5 10.5 3.5 -10.5 3.5 -3.5 10.5 -3.5 -10.5 -10.5 -3.5 10.5 -3.5 z" fill="#b9a6ff"/><circle cx="36" cy="36" r="3" fill="#b9a6ff" opacity=".6"/>`);
+
+export function spellUri(name: string): string {
+  const key = `spell:${name}`;
+  let u = cache.get(key);
+  if (!u) { u = uri(SPELL_ICONS[name] ?? SPELL_FALLBACK); cache.set(key, u); }
+  return u;
+}
+
+// ---------- ícones de armas ----------
+const WOOD = '#7a5633', STEEL = '#b8c0cc', GOLDW = '#c8a03a';
+const WEAPON_ICONS: Record<string, string> = {
+  adaga: I(`<path d="M14 36 l16 -16 4 -2 -2 4 -16 16 z" fill="${STEEL}"/><path d="M12 32 l6 6" stroke="${WOOD}" stroke-width="3"/><circle cx="11" cy="38" r="2.5" fill="${GOLDW}"/>`),
+  'espada-curta': I(`<path d="M14 38 l18 -18 5 -3 -3 5 -18 18 z" fill="${STEEL}"/><path d="M12 34 l6 6" stroke="${WOOD}" stroke-width="3.5"/><circle cx="10" cy="40" r="3" fill="${GOLDW}"/>`),
+  'espada-longa': I(`<path d="M12 40 l24 -24 6 -4 -4 6 -24 24 z" fill="${STEEL}"/><path d="M12 40 l24 -24" stroke="#8a94a2" stroke-width="1"/><path d="M10 36 l6 6" stroke="${WOOD}" stroke-width="4"/><circle cx="8" cy="42" r="3" fill="${GOLDW}"/>`),
+  'espada-grande': I(`<path d="M10 42 l28 -28 7 -5 -5 7 -28 28 z" fill="${STEEL}"/><path d="M8 38 l6 6" stroke="${WOOD}" stroke-width="4.5"/><circle cx="6" cy="44" r="3.5" fill="${GOLDW}"/>`),
+  rapieira: I(`<path d="M10 40 l26 -26 6 -6 -2 4 -26 26 z" fill="#c8d0dc"/><path d="M10 40 l26 -26" stroke="#8a94a2" stroke-width="1"/><circle cx="14" cy="34" r="5" fill="none" stroke="${GOLDW}" stroke-width="2"/><path d="M8 42 l4 -4" stroke="${WOOD}" stroke-width="3"/>`),
+  cimitarra: I(`<path d="M10 40 q14 -2 24 -20 q4 -8 2 -12 q-16 4 -24 22 z" fill="${STEEL}"/><path d="M8 36 l6 6" stroke="${WOOD}" stroke-width="3.5"/>`),
+  maca: I(`<path d="M14 34 l14 -14" stroke="${WOOD}" stroke-width="4"/><circle cx="32" cy="16" r="7" fill="#8a94a2"/><path d="M32 8 v-2 M39 16 h2 M32 24 v2 M25 16 h-2" stroke="#8a94a2" stroke-width="3"/><circle cx="12" cy="38" r="3" fill="${GOLDW}"/>`),
+  'martelo-guerra': I(`<path d="M12 38 l18 -18" stroke="${WOOD}" stroke-width="4"/><rect x="24" y="8" width="16" height="10" rx="2" fill="#8a94a2" transform="rotate(45 32 13)"/><circle cx="10" cy="40" r="3" fill="${GOLDW}"/>`),
+  machado: I(`<path d="M14 36 l16 -22" stroke="${WOOD}" stroke-width="4"/><path d="M28 10 q10 2 8 14 q-10 2 -14 -6 z" fill="${STEEL}"/><circle cx="12" cy="38" r="2.5" fill="${GOLDW}"/>`),
+  'machado-grande': I(`<path d="M12 40 l20 -26" stroke="${WOOD}" stroke-width="4.5"/><path d="M30 8 q12 2 10 16 q-12 2 -16 -8 z M26 8 q-12 2 -10 16 q12 2 16 -8 z" fill="${STEEL}"/><circle cx="10" cy="42" r="3" fill="${GOLDW}"/>`),
+  lanca: I(`<path d="M12 40 l22 -26" stroke="${WOOD}" stroke-width="3.5"/><path d="M32 12 l8 -8 -2 8 -6 2 z" fill="${STEEL}"/><path d="M12 40 l-2 2" stroke="${GOLDW}" stroke-width="3"/>`),
+  cajado: I(`<path d="M14 40 l18 -26" stroke="${WOOD}" stroke-width="4"/><circle cx="34" cy="12" r="5" fill="#7a5ae8"/><circle cx="34" cy="12" r="8" fill="none" stroke="#b9a6ff" stroke-width="1.5" opacity=".6"/>`),
+  'arco-curto': I(`<path d="M14 6 q22 18 0 36" stroke="${WOOD}" stroke-width="4" fill="none"/><path d="M14 6 L14 42" stroke="#d8d0c0" stroke-width="1.5"/><path d="M14 24 l18 0" stroke="#a8a290" stroke-width="2"/><path d="M32 24 l-6 -4 0 8 z" fill="${STEEL}"/>`),
+  'arco-longo': I(`<path d="M12 4 q26 20 0 40" stroke="${WOOD}" stroke-width="4" fill="none"/><path d="M12 4 L12 44" stroke="#d8d0c0" stroke-width="1.5"/><path d="M12 24 l22 0" stroke="#a8a290" stroke-width="2"/><path d="M34 24 l-7 -4 0 8 z" fill="${STEEL}"/>`),
+  'besta-leve': I(`<path d="M24 10 v26" stroke="${WOOD}" stroke-width="4"/><path d="M8 14 q16 10 32 0" stroke="#5a4630" stroke-width="3.5" fill="none"/><path d="M24 24 l14 0" stroke="#a8a290" stroke-width="2"/><path d="M38 24 l-5 -3 0 6 z" fill="${STEEL}"/>`),
+  'besta-pesada': I(`<path d="M24 8 v30" stroke="${WOOD}" stroke-width="5"/><path d="M6 12 q18 12 36 0" stroke="#5a4630" stroke-width="4" fill="none"/><path d="M24 26 l16 0" stroke="#a8a290" stroke-width="2.5"/><path d="M40 26 l-6 -4 0 8 z" fill="${STEEL}"/>`),
+  funda: I(`<path d="M18 8 q-4 14 6 22 M30 8 q4 14 -6 22" stroke="${WOOD}" stroke-width="3" fill="none"/><ellipse cx="24" cy="32" rx="7" ry="5" fill="#6a4a2a"/><circle cx="24" cy="31" r="3" fill="#8a94a2"/>`),
+};
+const WEAPON_FALLBACK = I(`<path d="M12 38 l22 -22 5 -4 -4 5 -22 22 z" fill="${STEEL}"/><path d="M10 34 l6 6" stroke="${WOOD}" stroke-width="3.5"/>`);
+
+export function weaponUri(idOrName: string): string {
+  const key = `wep:${idOrName}`;
+  let u = cache.get(key);
+  if (!u) { u = uri(WEAPON_ICONS[idOrName] ?? WEAPON_FALLBACK); cache.set(key, u); }
+  return u;
+}
+
+// ---------- ícones de armaduras ----------
+const LEATHER = '#7a5633', METAL = '#8a94a2';
+const ARMOR_ICONS: Record<string, string> = {
+  nenhuma: I(`<path d="M16 10 l6 -4 h4 l6 4 4 4 -4 4 -2 -2 v22 h-12 v-22 l-2 2 -4 -4 z" fill="#6a5a48"/>`),
+  acolchoada: I(`<path d="M16 10 l6 -4 h4 l6 4 4 4 -4 4 -2 -2 v22 h-12 v-22 l-2 2 -4 -4 z" fill="#7a6a50"/><path d="M20 14 l10 10 M28 14 l-10 10 M20 24 l10 10 M28 24 l-10 10" stroke="#5a4c38" stroke-width="1.5"/>`),
+  couro: I(`<path d="M16 10 l6 -4 h4 l6 4 4 4 -4 4 -2 -2 v22 h-12 v-22 l-2 2 -4 -4 z" fill="${LEATHER}"/><path d="M24 8 v30 M18 20 h12" stroke="#4a321c" stroke-width="2"/>`),
+  'couro-batido': I(`<path d="M16 10 l6 -4 h4 l6 4 4 4 -4 4 -2 -2 v22 h-12 v-22 l-2 2 -4 -4 z" fill="#8a6238"/><circle cx="20" cy="18" r="1.6" fill="#c8b090"/><circle cx="28" cy="18" r="1.6" fill="#c8b090"/><circle cx="20" cy="26" r="1.6" fill="#c8b090"/><circle cx="28" cy="26" r="1.6" fill="#c8b090"/><circle cx="24" cy="33" r="1.6" fill="#c8b090"/>`),
+  brunea: I(`<path d="M16 10 l6 -4 h4 l6 4 4 4 -4 4 -2 -2 v22 h-12 v-22 l-2 2 -4 -4 z" fill="#5a5f6a"/><path d="M18 16 q6 4 12 0 M18 22 q6 4 12 0 M18 28 q6 4 12 0 M18 34 q6 4 12 0" stroke="#a8b0c0" stroke-width="2" fill="none"/>`),
+  'cota-malha': I(`<path d="M16 10 l6 -4 h4 l6 4 4 4 -4 4 -2 -2 v22 h-12 v-22 l-2 2 -4 -4 z" fill="${METAL}"/><g stroke="#5a626e" stroke-width="1.6" fill="none"><circle cx="20" cy="18" r="3"/><circle cx="28" cy="18" r="3"/><circle cx="24" cy="23" r="3"/><circle cx="20" cy="28" r="3"/><circle cx="28" cy="28" r="3"/><circle cx="24" cy="33" r="3"/></g>`),
+  placas: I(`<path d="M16 10 l6 -4 h4 l6 4 4 4 -4 4 -2 -2 v22 h-12 v-22 l-2 2 -4 -4 z" fill="#a8b0c0"/><path d="M16 10 l6 -4 h4 l6 4 4 4 -4 4" stroke="#d8e0ea" stroke-width="2" fill="none"/><path d="M18 22 h12 M18 28 h12" stroke="#5a626e" stroke-width="2"/>`),
+  escudo: I(`<path d="M24 8 l13 5 v11 q0 10 -13 14 q-13 -4 -13 -14 v-11 z" fill="#5a4a30" stroke="#a8b0c0" stroke-width="2.5"/><path d="M24 12 v20 M15 18 h18" stroke="#c8b090" stroke-width="2"/>`),
+  classe: I(`<path d="M14 22 q0 -12 10 -12 q10 0 10 12 l0 10 -8 4 -2 -4 -2 4 -8 -4 z" fill="${METAL}"/><path d="M18 22 h12" stroke="#3a424e" stroke-width="3"/><circle cx="20" cy="18" r="1.6" fill="#16161e"/><circle cx="28" cy="18" r="1.6" fill="#16161e"/>`),
+};
+
+export function armorUri(id: string): string {
+  const key = `arm:${id}`;
+  let u = cache.get(key);
+  if (!u) { u = uri(ARMOR_ICONS[id] ?? ARMOR_ICONS.classe); cache.set(key, u); }
+  return u;
+}
 
 // ---------- arte da tela de título ----------
 export function titleArt(): string {

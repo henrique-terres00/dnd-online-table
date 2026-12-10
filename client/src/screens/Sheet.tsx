@@ -6,7 +6,7 @@ import {
   passivePerception, prof, saveBonus, skillBonus, slotsOf, speedOf, spellAttack, spellDC, XP_TABLE,
   type Ability, type Adv, type CharacterSheet, type SkillId,
 } from '@dnd/shared';
-import { portraitUri } from '../art';
+import { armorUri, portraitUri, spellUri, weaponUri } from '../art';
 import { useT } from '../i18n';
 
 export type RollReq = { characterId: string; roll: Record<string, unknown>; adv?: Adv; targetTokenId?: string; checkId?: string };
@@ -166,6 +166,7 @@ export default function Sheet(props: {
           <h4>{t('Ataques', 'Attacks')}</h4>
           {atk.map((a) => (
             <div key={a.id} className="atk-row">
+              <img className="spell-ico" src={a.spell ? spellUri(a.name) : weaponUri(WEAPONS_CATALOG.find((w) => w.name === a.name)?.id ?? '')} alt="" />
               <div className="atk-info">
                 <b>{n(a.name)}</b>
                 <span className="muted small">{fmtMod(a.toHit)} {t('acerto', 'to hit')} · {a.damage} {n(a.damageType)}{a.range > 1 ? ` · ${a.range * 1.5}m` : ''}</span>
@@ -218,6 +219,7 @@ export default function Sheet(props: {
                 if (!def) return null;
                 return (
                   <div key={cn} className="spell-row" title={n(def.desc)}>
+                    <img className="spell-ico" src={spellUri(def.name)} alt="" />
                     <div className="spell-info">
                       <b>{n(def.name)}</b>
                       <em className="muted xs">{t('Truque', 'Cantrip')}</em>
@@ -269,6 +271,7 @@ export default function Sheet(props: {
                 const left = (slots[si] ?? 0) - (c.slotsUsed[si] ?? 0);
                 return (
                   <div key={sp} className="spell-row" title={n(def.desc)}>
+                    <img className="spell-ico" src={spellUri(def.name)} alt="" />
                     <div className="spell-info">
                       <b>{n(def.name)}</b>
                       <em className="muted xs">{t('Nv', 'Lv')} {def.level}</em>
@@ -294,15 +297,17 @@ export default function Sheet(props: {
           <div className="gold-row">💰 <input type="number" value={c.gold} disabled={!props.editable} onChange={(e) => upd({ gold: Math.max(0, Number(e.target.value) || 0) })} /> <span className="muted">{t('moedas de ouro', 'gold pieces')}</span></div>
           <h4>{t('Armadura', 'Armor')} <span className="muted xs">CA {armorClass(c)}</span></h4>
           <div className="edit-row">
+            <img className="equip-ico" src={armorUri(c.armor || 'classe')} alt="" />
             <select value={c.armor} disabled={!props.editable} onChange={(e) => upd({ armor: e.target.value })}>
               <option value="">{n(cls.armor.name)} ({t('padrão', 'default')})</option>
               {ARMORS.map((a) => <option key={a.id} value={a.id}>{n(a.name)} ({a.base}{a.dexCap === null ? `+${t('DES', 'DEX')}` : a.dexCap > 0 ? `+DES máx ${a.dexCap}` : ''})</option>)}
             </select>
-            <label className="check"><input type="checkbox" checked={c.shield} disabled={!props.editable} onChange={(e) => upd({ shield: e.target.checked })} /> {t('Escudo', 'Shield')} (+2)</label>
+            <label className="check shield-check"><input type="checkbox" checked={c.shield} disabled={!props.editable} onChange={(e) => upd({ shield: e.target.checked })} /> <img className="w-ico" src={armorUri('escudo')} alt="" /> {t('Escudo', 'Shield')} (+2)</label>
           </div>
           <h4>{t('Armas', 'Weapons')}</h4>
           {c.customAttacks.map((a, i) => (
             <div key={a.id} className="inv-row">
+              <img className="w-ico" src={weaponUri(WEAPONS_CATALOG.find((w) => w.name === a.name)?.id ?? '')} alt="" />
               <span>{n(a.name)} — {a.dice} {n(a.damageType)}{a.range > 1 ? ` · ${a.range * 1.5}m` : ''}</span>
               {props.editable && <button className="mini" onClick={() => upd({ customAttacks: c.customAttacks.filter((_, j) => j !== i) })}>✕</button>}
             </div>

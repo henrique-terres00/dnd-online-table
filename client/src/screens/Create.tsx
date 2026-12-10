@@ -7,7 +7,7 @@ import {
   type Ability, type CharacterSheet, type ClassId, type RaceId, type SkillId,
 } from '@dnd/shared';
 import { api } from '../api';
-import { portraitUri, titleArt } from '../art';
+import { armorUri, portraitUri, spellUri, titleArt, weaponUri } from '../art';
 import { audio } from '../audio';
 import { useT } from '../i18n';
 import type { Screen } from '../App';
@@ -317,6 +317,7 @@ export default function Create({ editId, go }: { editId?: string; go: (s: Screen
                         return (
                           <button key={cn} className={`pick-card slim${has ? ' on' : ''}`}
                             onClick={() => set('cantrips', has ? draft.cantrips.filter((x) => x !== cn) : [...draft.cantrips, cn].slice(0, cls.cantrips ?? 0))}>
+                            <img className="card-ico" src={spellUri(cn)} alt="" />
                             <b>{n(cn)}</b>
                             <span className="pc-desc">{n(ct.desc)}{ct.damage ? ` — ${ct.damage} ${n(ct.damageType ?? '')}` : ''}</span>
                           </button>
@@ -338,6 +339,7 @@ export default function Create({ editId, go }: { editId?: string; go: (s: Screen
                       <button key={sn} className={`pick-card slim${has ? ' on' : ''}${!avail ? ' dim' : ''}`}
                         title={avail ? '' : t('Sem espaço neste nível ainda', 'No slot at this level yet')}
                         onClick={() => set('spells', has ? draft.spells.filter((x) => x !== sn) : [...draft.spells, sn])}>
+                        <img className="card-ico" src={spellUri(sn)} alt="" />
                         <b>{n(def.name)}</b>
                         <span className="pc-bonus">{t('Nv', 'Lv')} {def.level}{!avail ? ` · ${t('bloqueada', 'locked')}` : ''}</span>
                         <span className="pc-desc">{n(def.desc)}</span>
@@ -353,6 +355,7 @@ export default function Create({ editId, go }: { editId?: string; go: (s: Screen
               <div className="step-pane">
                 <h3>{t('Armadura', 'Armor')} <span className="muted small">CA {armorClass(draft)}</span></h3>
                 <div className="edit-row">
+                  <img className="equip-ico" src={armorUri(draft.armor || 'classe')} alt="" />
                   <select value={draft.armor} onChange={(e) => set('armor', e.target.value)}>
                     <option value="">{n(cls.armor.name)} ({t('padrão', 'default')})</option>
                     {ARMORS.map((a) => <option key={a.id} value={a.id}>{n(a.name)} ({a.base}{a.dexCap === null ? `+${t('DES', 'DEX')}` : a.dexCap > 0 ? `+DES máx ${a.dexCap}` : ''})</option>)}
@@ -363,6 +366,7 @@ export default function Create({ editId, go }: { editId?: string; go: (s: Screen
                 <p className="muted small">{t('Sua classe já concede as armas básicas — equipe extras aqui (até 10).', 'Your class already grants basic weapons — equip extras here (up to 10).')}</p>
                 {draft.customAttacks.map((a, i) => (
                   <div key={a.id} className="inv-row">
+                    <img className="w-ico" src={weaponUri(WEAPONS_CATALOG.find((w) => w.name === a.name)?.id ?? '')} alt="" />
                     <span>{n(a.name)} — {a.dice} {n(a.damageType)}{a.range > 1 ? ` · ${a.range * 1.5}m` : ''}</span>
                     <button className="mini" onClick={() => set('customAttacks', draft.customAttacks.filter((_, j) => j !== i))}>✕</button>
                   </div>

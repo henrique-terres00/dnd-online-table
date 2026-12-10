@@ -91,10 +91,10 @@ export class MapRenderer {
     this.scene = scene;
     this.view = view;
     if (scene) {
-      if (scene.fog !== this.lastFogKey || newScene) {
-        this.lastFogKey = scene.fog;
-        this.rebuildStatic();
-      }
+      // rebuildStatic já deduplica pela chave id+version+fog — chamar sempre garante
+      // que pintura/edição de tiles re-renderize mesmo sem mudança de névoa.
+      this.lastFogKey = scene.fog;
+      this.rebuildStatic();
       this.visArr = new Uint8Array(scene.w * scene.h);
       const v = view?.vis ?? '';
       for (let i = 0; i < Math.min(v.length, this.visArr.length); i++) this.visArr[i] = v.charCodeAt(i) === 49 ? 1 : 0;
