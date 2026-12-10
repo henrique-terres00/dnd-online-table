@@ -146,7 +146,9 @@ export function portraitSvg(race: RaceId, cls: ClassId, ap: Appearance): string 
   // barba
   if (ap.beard && race !== 'draconato') {
     const beardLen = dwarf ? 34 : 20;
-    s += `<path d="M${cx - headW + 6} ${headY + 8} q-4 ${beardLen + 10} ${headW - 6} ${beardLen + 16} q${headW + 6} 6 ${headW - 6} -${beardLen + 16} q4 -${beardLen + 10} -${headW - 6} -${beardLen - 4} q-${headW - 10} 14 -${headW + 6} ${beardLen + 4} z" fill="${hair}"/>`;
+    // borda superior travada logo acima da boca (headY+14) — a barba cobre queixo,
+    // bigode e mandíbula sem invadir os olhos, independente do comprimento.
+    s += `<path d="M${cx - headW + 6} ${headY + 8} q-4 ${beardLen + 10} ${headW - 6} ${beardLen + 16} q${headW + 6} 6 ${headW - 6} -${beardLen - 16} q4 -${beardLen + 10} -${headW - 6} 6 q-${headW - 10} 4 -${headW - 6} -6 z" fill="${hair}"/>`;
     s += `<path d="M${cx - 12} ${headY + 22} q12 8 24 0" stroke="${skin}" stroke-width="4" fill="none"/>`;
     if (dwarf) s += `<path d="M${cx - 10} ${headY + 34} l-2 10 M${cx + 10} ${headY + 34} l2 10" stroke="#000" stroke-opacity=".2" stroke-width="2"/>`;
   }
