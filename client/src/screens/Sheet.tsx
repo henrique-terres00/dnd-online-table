@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import {
-  ABILITIES, ABILITY_NAMES, ABILITY_SHORT, BACKGROUNDS, CLASSES, RACES, SKILLS, STARTING_GEAR,
+  ABILITIES, ABILITY_NAMES, ABILITY_SHORT, ALIGNMENTS, ARMORS, BACKGROUNDS, CLASSES, RACES, SKILLS,
+  SPELLS, STARTING_GEAR, WEAPONS_CATALOG,
   abilityMod, armorClass, attacksOf, featuresOf, fmtMod, hpStatus, initiativeBonus, levelForXp,
-  passivePerception, prof, saveBonus, skillBonus, slotsOf, speedOf, XP_TABLE,
+  passivePerception, prof, saveBonus, skillBonus, slotsOf, speedOf, spellAttack, spellDC, XP_TABLE,
   type Ability, type Adv, type CharacterSheet, type SkillId,
 } from '@dnd/shared';
 import { portraitUri } from '../art';
@@ -21,6 +22,8 @@ export default function Sheet(props: {
   const { t, n } = useT();
   const { c } = props;
   const [tab, setTab] = useState<'ficha' | 'ataques' | 'mochila' | 'notas'>('ficha');
+  const [editing, setEditing] = useState(false);
+  const [newCond, setNewCond] = useState('');
   const cls = CLASSES[c.cls];
   const race = RACES[c.race];
   const profs = featuresOf(c);
@@ -48,8 +51,40 @@ export default function Sheet(props: {
           <div className="muted small">{n(c.alignment)}</div>
           <div className="xp-bar"><div style={{ width: `${Math.min(100, (c.xp / Math.max(1, nextXp)) * 100)}%` }} /><span>{c.xp} / {nextXp} XP</span></div>
         </div>
+        {props.editable && <button className={`btn ghost sm${editing ? ' gold' : ''}`} onClick={() => setEditing(!editing)} title={t('Edição manual', 'Manual edit')}>✏️ {t('Editar', 'Edit')}</button>}
         <button className="btn ghost sm x" onClick={props.onClose}>✕</button>
       </header>
+
+      {editing && props.editable && (
+        <div className="edit-panel">
+          <div className="edit-row"><label>{t('Nome', 'Name')}</label><input value={c.name} maxLength={40} onChange={(e) => upd({ name: e.target.value })} /></div>
+          <div className="edit-row"><label>{t('PV', 'HP')}</label>
+            <input type="number" min={0} max={999} value={c.hp} onChange={(e) => upd({ hp: Math.max(0, Math.min(c.maxHp, Number(e.target.value) || 0)) })} />
+            <span className="muted">/</span>
+            <input type="number" min={1} max={999} value={c.maxHp} onChange={(e) => upd({ maxHp: Math.max(1, Math.min(999, Number(e.target.value) || 1)), hp: Math.min(c.hp, Math.max(1, Number(e.target.value) || 1)) })} />
+          </div>
+          <div className="edit-row"><label>{t('Bônus de CA', 'AC bonus')}</label><input type="number" min={-5} max={10} value={c.acBonus} onChange={(e) => upd({ acBonus: Math.max(-5, Math.min(10, Number(e.target.value) || 0)) })} /></div>
+          <div className="edit-row"><label>XP</label><input type="number" min={0} value={c.xp} onChange={(e) => upd({ xp: Math.max(0, Number(e.target.value) || 0) })} /></div>
+          <div className="edit-row"><label>{t('Tendência', 'Alignment')}</label>
+            <select value={c.alignment} onChange={(e) => upd({ alignment: e.target.value })}>{ALIGNMENTS.map((a) => <option key={a} value={a}>{n(a)}</option>)}</select>
+          </div>
+          <h4 className="edit-h">{t('Atributos base', 'Base abilities')}</h4>
+          <div className="edit-ab">
+            {ABILITIES.map((a) => (
+              <label key={a}>{n(ABILITY_SHORT[a])}
+                <input type="number" min={3} max={20} value={c.base[a]} onChange={(e) => upd({ base: { ...c.base, [a]: Math.max(3, Math.min(20, Number(e.target.value) || 3)) } })} />
+              </label>
+            ))}
+          </div>
+          <h4 className="edit-h">{t('Condições', 'Conditions')}</h4>
+          <div className="edit-conds">
+            {c.conditions.map((k) => <span key={k} className="cond">{n(k)} <button className="mini" onClick={() => upd({ conditions: c.conditions.filter((x) => x !== k) })}>✕</button></span>)}
+            <input value={newCond} maxLength={30} placeholder={t('+ condição', '+ condition')}
+              onChange={(e) => setNewCond(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter' && newCond.trim()) { upd({ conditions: [...new Set([...c.conditions, newCond.trim()])].slice(0, 12) }); setNewCond(''); } }} />
+          </div>
+        </div>
+      )}
 
       <div className="sheet-stats">
         <div className="stat hp">
@@ -174,10 +209,30 @@ export default function Sheet(props: {
               </div>
             </>
           )}
-          {cls.spells && (
+          {cls.spells && cls.spellcasting && (
             <>
-              <h4>{t('Magias conhecidas', 'Known spells')}</h4>
-              <ul className="spell-list">{cls.spells.map((sp) => <li key={sp}>{n(sp)}</li>)}</ul>
+              <h4>{t('Magias', 'Spells')} <span className="muted xs">CD {spellDC(c)} · {fmtMod(spellAttack(c) ?? 0)} {t('acerto', 'to hit')}</span></h4>
+              {cls.spells.map((sp) => {
+                const def = SPELLS[sp];
+                if (!def) return <div key={sp} className="spell-row"><b>{n(sp)}</b></div>;
+                const si = def.level - 1;
+                const left = (slots[si] ?? 0) - (c.slotsUsed[si] ?? 0);
+                return (
+                  <div key={sp} className="spell-row" title={n(def.desc)}>
+                    <div className="spell-info">
+                      <b>{n(def.name)}</b>
+                      <em className="muted xs">{t('Nv', 'Lv')} {def.level}</em>
+                      <span className="muted small">
+                        {def.damage ? `${def.damage} ${n(def.damageType ?? '')}${def.save ? ` (${n(ABILITY_SHORT[def.save])})` : ''}` : def.heal ? `${def.heal}+${abilityMod(c, cls.spellcasting!)} ${t('cura', 'healing')}` : n(def.desc)}
+                      </span>
+                    </div>
+                    <button className="btn sm" disabled={!props.editable || left <= 0}
+                      onClick={() => props.onRoll({ characterId: c.id, roll: { kind: 'magia', spell: sp }, adv: props.adv })}>
+                      {t('Conjurar', 'Cast')} ({Math.max(0, left)})
+                    </button>
+                  </div>
+                );
+              })}
             </>
           )}
         </div>
@@ -186,7 +241,34 @@ export default function Sheet(props: {
       {tab === 'mochila' && (
         <div className="sheet-body">
           <div className="gold-row">💰 <input type="number" value={c.gold} disabled={!props.editable} onChange={(e) => upd({ gold: Math.max(0, Number(e.target.value) || 0) })} /> <span className="muted">{t('moedas de ouro', 'gold pieces')}</span></div>
-          <h4>{t('Equipamento', 'Equipment')}</h4>
+          <h4>{t('Armadura', 'Armor')} <span className="muted xs">CA {armorClass(c)}</span></h4>
+          <div className="edit-row">
+            <select value={c.armor} disabled={!props.editable} onChange={(e) => upd({ armor: e.target.value })}>
+              <option value="">{n(cls.armor.name)} ({t('padrão', 'default')})</option>
+              {ARMORS.map((a) => <option key={a.id} value={a.id}>{n(a.name)} ({a.base}{a.dexCap === null ? `+${t('DES', 'DEX')}` : a.dexCap > 0 ? `+DES máx ${a.dexCap}` : ''})</option>)}
+            </select>
+            <label className="check"><input type="checkbox" checked={c.shield} disabled={!props.editable} onChange={(e) => upd({ shield: e.target.checked })} /> {t('Escudo', 'Shield')} (+2)</label>
+          </div>
+          <h4>{t('Armas', 'Weapons')}</h4>
+          {c.customAttacks.map((a, i) => (
+            <div key={a.id} className="inv-row">
+              <span>{n(a.name)} — {a.dice} {n(a.damageType)}{a.range > 1 ? ` · ${a.range * 1.5}m` : ''}</span>
+              {props.editable && <button className="mini" onClick={() => upd({ customAttacks: c.customAttacks.filter((_, j) => j !== i) })}>✕</button>}
+            </div>
+          ))}
+          {props.editable && (
+            <select className="equip-add" value="" onChange={(e) => {
+              const w = WEAPONS_CATALOG.find((x) => x.id === e.target.value);
+              if (!w) return;
+              upd({ customAttacks: [...c.customAttacks, { id: `ca${Date.now()}`, name: w.name, ability: w.ability, dice: w.dice, bonus: 0, range: w.range, damageType: w.damageType }].slice(0, 10) });
+            }}>
+              <option value="">{t('+ Equipar arma…', '+ Equip weapon…')}</option>
+              {WEAPONS_CATALOG.filter((w) => !c.customAttacks.some((a) => a.name === w.name)).map((w) => (
+                <option key={w.id} value={w.id}>{n(w.name)} — {w.dice} {n(w.damageType)}</option>
+              ))}
+            </select>
+          )}
+          <h4>{t('Equipamento inicial', 'Starting gear')}</h4>
           <ul className="gear-list sm">{STARTING_GEAR[c.cls].map((g) => <li key={g}>{n(g)}</li>)}</ul>
           <h4>{t('Mochila', 'Pack')} {props.editable && <button className="mini" onClick={() => upd({ inventory: [...c.inventory, { id: `it${Date.now()}`, name: t('Novo item', 'New item'), qty: 1, notes: '' }] })}>+</button>}</h4>
           {c.inventory.map((it, i) => (

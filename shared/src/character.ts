@@ -3,6 +3,7 @@ import {
   mod, profBonus, spellSlotsFor,
   type Ability, type BackgroundId, type ClassId, type RaceId, type SkillId, type WeaponDef,
 } from './rules';
+import { ARMOR_BY_ID } from './equipment';
 
 export const HAIR_STYLES = ['curto', 'longo', 'rabo', 'tranças', 'moicano', 'careca'] as const;
 export type HairStyle = (typeof HAIR_STYLES)[number];
@@ -41,6 +42,8 @@ export interface CharacterSheet {
   hitDiceUsed: number;
   deathSaves: { s: number; f: number };
   acBonus: number;
+  armor: string;
+  shield: boolean;
   inventory: InventoryItem[];
   gold: number;
   featureUses: Record<string, number>;
@@ -80,12 +83,19 @@ export const passivePerception = (c: CharacterSheet): number => 10 + skillBonus(
 export const speedOf = (c: CharacterSheet): number => RACES[c.race].speed + (c.cls === 'barbaro' && c.level >= 5 ? 3 : 0);
 
 export function armorClass(c: CharacterSheet): number {
-  const a = CLASSES[c.cls].armor;
   const dex = abilityMod(c, 'des');
-  let ac = a.base + (a.dexCap === null ? dex : Math.min(dex, a.dexCap));
-  if (a.extra) ac += abilityMod(c, a.extra);
-  if (a.shield) ac += 2;
-  if (c.cls === 'guerreiro') ac += 1;
+  let ac: number;
+  if (c.armor && c.armor !== 'classe') {
+    const a = ARMOR_BY_ID[c.armor];
+    ac = a ? a.base + (a.dexCap === null ? dex : Math.min(dex, a.dexCap)) : 10 + dex;
+    if (c.shield) ac += 2;
+  } else {
+    const a = CLASSES[c.cls].armor;
+    ac = a.base + (a.dexCap === null ? dex : Math.min(dex, a.dexCap));
+    if (a.extra) ac += abilityMod(c, a.extra);
+    if (a.shield) ac += 2;
+    if (c.cls === 'guerreiro') ac += 1;
+  }
   return ac + c.acBonus;
 }
 
@@ -194,6 +204,8 @@ export function sanitizeSheet(input: unknown, ids: { id: string; ownerId: string
     hitDiceUsed: int(o.hitDiceUsed, 0, level, 0),
     deathSaves: { s: int(ds.s, 0, 3, 0), f: int(ds.f, 0, 3, 0) },
     acBonus: int(o.acBonus, -5, 10, 0),
+    armor: typeof o.armor === 'string' && (o.armor === '' || o.armor in ARMOR_BY_ID) ? o.armor : '',
+    shield: o.shield === true,
     inventory: Array.isArray(o.inventory)
       ? o.inventory.slice(0, 60).filter(isObj).map((it, i) => ({
         id: shortId(it.id, `it${i}`), name: str(it.name, 60, 'Item'), qty: int(it.qty, 0, 9999, 1), notes: str(it.notes, 200),
@@ -243,7 +255,7 @@ export function newCharacterDefaults(cls: ClassId, race: RaceId): Omit<Character
   const draft = {
     name: '', race, cls, background: 'heroi' as BackgroundId, alignment: 'Neutro e Bom', level: 1, xp: 0, base,
     asi: emptyAbilities(0), skills: [] as SkillId[], expertise: [] as SkillId[], hp: 10, maxHp: 10, tempHp: 0, hitDiceUsed: 0,
-    deathSaves: { s: 0, f: 0 }, acBonus: 0, inventory: [] as InventoryItem[], gold: 15, featureUses: {}, slotsUsed: [], conditions: [],
+    deathSaves: { s: 0, f: 0 }, acBonus: 0, armor: '', shield: false, inventory: [] as InventoryItem[], gold: 15, featureUses: {}, slotsUsed: [], conditions: [],
     customAttacks: [] as CustomAttack[],
     appearance: { skin: RACES[race].skinTones[0], hair: '#3b2a1a', eyes: '#3a6ea5', hairStyle: 'curto' as HairStyle, beard: false, mark: 'nenhuma' as Mark },
     backstory: '', notes: '',

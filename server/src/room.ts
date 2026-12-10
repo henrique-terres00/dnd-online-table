@@ -5,9 +5,9 @@ import { userFromToken, newId } from './auth';
 import { roomDisposed } from './rooms';
 import {
   applyAdvantage, critDamage, isValidDice, rollDice,
-  ABILITY_NAMES, SKILLS, MONSTER_BY_ID, RACES, TILE_INFO, PROPS, PROPS as PROPS_MAP,
+  ABILITY_NAMES, SKILLS, MONSTER_BY_ID, RACES, CLASSES, TILE_INFO, PROPS, PROPS as PROPS_MAP,
   abilityMod, attacksOf, computeMaxHp, critDamage as _cd, featuresOf, fmtMod, hpStatus,
-  initiativeBonus, isLucky, levelForXp, mod, profBonus, saveBonus, sanitizeSheet, skillBonus, spellSlotsFor,
+  initiativeBonus, isLucky, levelForXp, mod, profBonus, saveBonus, sanitizeSheet, skillBonus, spellSlotsFor, SPELLS,
   canStand, computeFov, dist, findPath, floodRegion, freeSpotNear, generateScene, idx, inBounds,
   isTile, litMask, partyVision, setChar, tileAt,
   type Ability, type Adv, type CharacterSheet, type CheckRequest, type InitiativeState, type LogEntry,
@@ -853,6 +853,41 @@ export class MesaRoom extends Room {
             this.lastHit.delete(`${c.id}:${msg.targetTokenId}`);
           }
         }
+        break;
+      }
+      case 'magia': {
+        const name = String(r.spell);
+        if (!CLASSES[c.cls].spells?.includes(name)) return;
+        const sp = SPELLS[name];
+        const sc = CLASSES[c.cls].spellcasting;
+        if (!sp || !sc) return;
+        const slots = spellSlotsFor(c.cls, c.level);
+        const si = sp.level - 1;
+        if (si < 0 || si >= slots.length) return;
+        if ((c.slotsUsed[si] ?? 0) >= slots[si]) {
+          client.send('toast', { text: `Sem espaços de magia de nível ${sp.level}.`, tone: 'erro' });
+          return;
+        }
+        const su = [...c.slotsUsed];
+        su[si] = (su[si] ?? 0) + 1;
+        c.slotsUsed = su;
+        this.sysLog(`${c.name} conjura ${sp.name}!`, true);
+        const target = msg?.targetTokenId ? this.scene.tokens.find((tk) => tk.id === msg.targetTokenId) : undefined;
+        if (sp.damage) {
+          const ev = this.performRoll({ userId: uid, label: `Magia: ${sp.name} (${sp.damageType})`, expr: sp.damage, kind: 'magia', secret, targetName: target?.name });
+          if (ev && target && this.st.settings.autoDamage) this.applyTokenDamage(target, ev.result.total, sp.damageType ?? '', c);
+        }
+        if (sp.heal) {
+          const ev = this.performRoll({ userId: uid, label: `Cura: ${sp.name}`, expr: `${sp.heal}${fmtMod(abilityMod(c, sc))}`, kind: 'cura', secret });
+          if (ev) {
+            const pcTarget = target && target.kind === 'pc' ? target : this.scene.tokens.find((tk) => tk.characterId === c.id);
+            if (pcTarget) this.applyTokenDamage(pcTarget, -ev.result.total, 'cura', c);
+            else this.applyCharDamage(c, -ev.result.total, 'cura');
+          }
+        }
+        this.broadcast('sfx', { kind: sp.heal ? 'cura' : 'magia' });
+        this.persistChar(c);
+        this.touch();
         break;
       }
       case 'morte': {

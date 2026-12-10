@@ -12,7 +12,7 @@ export interface PlayerInfo { userId: string; username: string; online: boolean;
 export interface InitEntry { id: string; name: string; init: number; tokenId?: string; characterId?: string; kind: 'pc' | 'monster' | 'npc' }
 export interface InitiativeState { active: boolean; round: number; turn: number; entries: InitEntry[] }
 
-export type RollKind = 'livre' | 'atributo' | 'pericia' | 'salvaguarda' | 'iniciativa' | 'ataque' | 'dano' | 'morte' | 'cura' | 'monstro';
+export type RollKind = 'livre' | 'atributo' | 'pericia' | 'salvaguarda' | 'iniciativa' | 'ataque' | 'dano' | 'morte' | 'cura' | 'monstro' | 'magia';
 export interface RollEvent {
   id: string;
   ts: number;
@@ -83,6 +83,7 @@ export type StructuredRoll =
   | { kind: 'iniciativa' }
   | { kind: 'ataque'; attackId: string }
   | { kind: 'dano'; attackId: string; crit?: boolean; sneak?: boolean; hunter?: boolean }
+  | { kind: 'magia'; spell: string; targetTokenId?: string }
   | { kind: 'morte' }
   | { kind: 'dadoVida' };
 

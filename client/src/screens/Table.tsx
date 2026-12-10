@@ -139,8 +139,9 @@ export default function Table({ user, campaignId, roomId, isGm, campaignName, go
   useEffect(() => { logEndRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [net.log.length]);
 
   const rollReq = useCallback((r: RollReq) => {
-    net.send('sheetRoll', { characterId: r.characterId, roll: r.roll as never, adv: r.adv ?? adv, targetTokenId: r.targetTokenId, checkId: r.checkId });
-  }, [net, adv]);
+    const target = r.targetTokenId ?? (r.roll?.kind === 'magia' ? targetTok ?? undefined : undefined);
+    net.send('sheetRoll', { characterId: r.characterId, roll: r.roll as never, adv: r.adv ?? adv, targetTokenId: target, checkId: r.checkId });
+  }, [net, adv, targetTok]);
 
   const attack = (attackId: string, target?: string) => {
     if (!myChar) return;
@@ -222,7 +223,8 @@ export default function Table({ user, campaignId, roomId, isGm, campaignName, go
                 <div key={ck.id} className="check-card">
                   <b>{ck.label}</b>
                   {ck.dc && <span className="muted small">CD {ck.dc}</span>}
-                  {isGm ? <span className="muted small">{t('aguardando', 'waiting')} {ck.targets.length}</span> : <button className="btn primary sm" onClick={() => doCheck(ck)}>{t('Rolar', 'Roll')}{ck.adv !== 'normal' ? ` (${n(ck.adv)})` : ''}</button>}
+                  {myChar && ck.targets.includes(myChar.id) && <button className="btn primary sm" onClick={() => doCheck(ck)}>{t('Rolar', 'Roll')}{ck.adv !== 'normal' ? ` (${n(ck.adv)})` : ''}</button>}
+                  {isGm && <span className="muted small">{t('aguardando', 'waiting')} {ck.targets.filter((id) => id !== myChar?.id).length}</span>}
                 </div>
               ))}
             </div>
